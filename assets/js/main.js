@@ -51,7 +51,7 @@ function initHopeParticles() {
   function createParticles() {
     particles = [];
     const isMobile = width < 768;
-    const count = isMobile ? 18 : 32;
+    const count = isMobile ? 14 : 24;
     const colors = [
       'rgba(183, 217, 167, 0.65)', // Sprout
       'rgba(128, 185, 142, 0.6)',  // Sage
@@ -126,15 +126,25 @@ function initHopeParticles() {
 
   resize();
 
-  function animate() {
+  let lastFrame = 0;
+  const FRAME_INTERVAL_MS = 33; // ~30fps cap for smooth low-CPU rendering
+
+  function animate(now) {
     if (!isVisible) {
       animId = null;
       return;
     }
+    if (now - lastFrame < FRAME_INTERVAL_MS) {
+      animId = requestAnimationFrame(animate);
+      return;
+    }
+    lastFrame = now;
+
     ctx.clearRect(0, 0, width, height);
 
     const isMobile = width < 768;
     const maxDist = isMobile ? 55 : 80;
+    const maxDistSq = maxDist * maxDist;
 
     // Draw and update particles
     for (let i = 0; i < particles.length; i++) {
@@ -152,13 +162,13 @@ function initHopeParticles() {
       // Mouse repulsion/interaction
       const dx = mouse.x - p.x;
       const dy = mouse.y - p.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
+      const distSq = dx * dx + dy * dy;
 
-      if (dist < mouse.radius) {
+      if (distSq < mouse.radius * mouse.radius && distSq > 0) {
+        const dist = Math.sqrt(distSq);
         const force = (1 - dist / mouse.radius) * 2.5;
-        const angle = Math.atan2(dy, dx);
-        p.x -= Math.cos(angle) * force;
-        p.y -= Math.sin(angle) * force;
+        p.x -= (dx / dist) * force;
+        p.y -= (dy / dist) * force;
       }
 
       // Render particle (clean, high-performance alpha fill)
@@ -167,11 +177,14 @@ function initHopeParticles() {
       ctx.fillStyle = p.color;
       ctx.fill();
 
-      // Connect nearby particles
+      // Connect nearby particles without per-pair sqrt unless within maxDist
       for (let j = i + 1; j < particles.length; j++) {
         const p2 = particles[j];
-        const lineDist = Math.hypot(p.x - p2.x, p.y - p2.y);
-        if (lineDist < maxDist) {
+        const ldx = p.x - p2.x;
+        const ldy = p.y - p2.y;
+        const lineDistSq = ldx * ldx + ldy * ldy;
+        if (lineDistSq < maxDistSq) {
+          const lineDist = Math.sqrt(lineDistSq);
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p2.x, p2.y);
@@ -198,6 +211,7 @@ function initRotatingHeadline() {
   let currentIndex = 0;
 
   setInterval(() => {
+    if (document.hidden) return;
     const current = items[currentIndex];
     current.classList.remove('active');
     current.classList.add('exit');
@@ -320,9 +334,12 @@ function initHeroVisualSwitcher() {
         if (progressBar) {
           progressBar.style.transition = 'none';
           progressBar.style.width = '0%';
-          void progressBar.offsetWidth; // Force reflow
-          progressBar.style.transition = `width ${AUTOPLAY_MS - 200}ms linear`;
-          progressBar.style.width = '100%';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              progressBar.style.transition = `width ${AUTOPLAY_MS - 200}ms linear`;
+              progressBar.style.width = '100%';
+            });
+          });
         }
       } else {
         tab.classList.remove('bg-accent-sprout', 'text-primary', 'font-bold', 'shadow-sm');
@@ -340,10 +357,10 @@ function initHeroVisualSwitcher() {
     setTimeout(() => {
       imgEl.src = data.img;
       imgEl.style.opacity = '1';
-      // Restart ken burns animation
       imgEl.classList.remove('hero-ken-burns');
-      void imgEl.offsetWidth; // Force reflow
-      imgEl.classList.add('hero-ken-burns');
+      requestAnimationFrame(() => {
+        imgEl.classList.add('hero-ken-burns');
+      });
     }, 180);
 
     if (titleEl) titleEl.innerText = data.title;
@@ -364,6 +381,7 @@ function initHeroVisualSwitcher() {
   function startAutoplay() {
     clearInterval(autoplayTimer);
     autoplayTimer = setInterval(() => {
+      if (document.hidden) return;
       const nextIndex = (currentIndex + 1) % heroSpotlights.length;
       switchSpotlight(nextIndex);
     }, AUTOPLAY_MS);
@@ -394,6 +412,7 @@ function initHeroLiveBeacon() {
 
   let current = 0;
   setInterval(() => {
+    if (document.hidden) return;
     current = (current + 1) % activities.length;
     badge.style.transition = 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
     badge.style.opacity = '0';
@@ -578,11 +597,17 @@ function initNavbarInteractions() {
   const glidingPill = document.getElementById('navGlidingPill');
   const navButtons = navTray ? navTray.querySelectorAll('.nav-pill-btn') : [];
 
-  // 1. Scroll Progress Bar & Island Elevation
+  // 1. Scroll Progress Bar & Island Elevation (RAF-throttled + cached docHeight)
+  let cachedDocHeight = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+  let scrollTicking = false;
+
+  window.addEventListener('resize', () => {
+    cachedDocHeight = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+  }, { passive: true });
+
   function updateScroll() {
     const scrollY = window.scrollY || window.pageYOffset;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPercent = docHeight > 0 ? Math.min(Math.max((scrollY / docHeight) * 100, 0), 100) : 0;
+    const scrollPercent = Math.min(Math.max((scrollY / cachedDocHeight) * 100, 0), 100);
 
     if (scrollIndicator) {
       scrollIndicator.style.width = `${scrollPercent}%`;
@@ -595,9 +620,15 @@ function initNavbarInteractions() {
         header.classList.remove('is-scrolled');
       }
     }
+    scrollTicking = false;
   }
 
-  window.addEventListener('scroll', updateScroll, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      requestAnimationFrame(updateScroll);
+      scrollTicking = true;
+    }
+  }, { passive: true });
   updateScroll();
 
   // 2. Magnetic Gliding Pill Indicator
@@ -842,6 +873,25 @@ function initDonationSystem() {
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-lg">sync</span> Verifying 80G Tax Deductible Gift...';
+
+        // Record donation in Supabase database
+        const donorName = document.getElementById('modalDonorName')?.value || 'Anonymous';
+        const donorEmail = document.getElementById('modalDonorEmail')?.value || null;
+        const donorPhone = document.getElementById('modalDonorPhone')?.value || null;
+        const donorPan = document.getElementById('modalDonorPan')?.value || null;
+        const cause = document.getElementById('modalProgramSelect')?.value || 'General Corpus';
+
+        if (window.RightPathSupabase && window.RightPathSupabase.saveDonation) {
+          window.RightPathSupabase.saveDonation({
+            name: donorName,
+            email: donorEmail,
+            phone: donorPhone,
+            pan: donorPan,
+            amount: globalSelectedAmount,
+            cause: cause,
+            frequency: 'one-time'
+          }).catch((err) => console.warn('Supabase donation record notice:', err));
+        }
 
         setTimeout(() => {
           submitBtn.disabled = false;

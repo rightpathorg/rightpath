@@ -26,6 +26,7 @@ $mimeTypes = @{
     ".png"  = "image/png"
     ".jpg"  = "image/jpeg"
     ".jpeg" = "image/jpeg"
+    ".webp" = "image/webp"
     ".gif"  = "image/gif"
     ".svg"  = "image/svg+xml"
     ".ico"  = "image/x-icon"
@@ -35,18 +36,15 @@ $mimeTypes = @{
 }
 
 $compressible = @(".html", ".htm", ".css", ".js", ".json", ".svg")
+$fileCache = [hashtable]::Synchronized(@{})
 
-function Compress-Gzip ([byte[]]$data) {
-    $ms = New-Object System.IO.MemoryStream
-    $gzip = New-Object System.IO.Compression.GZipStream($ms, [System.IO.Compression.CompressionMode]::Compress)
-    $gzip.Write($data, 0, $data.Length)
-    $gzip.Close()
-    return $ms.ToArray()
-}
+# Concurrent worker pool so parallel browser asset requests never block each other
+$runspacePool = [runspacefactory]::CreateRunspacePool(1, 8)
+$runspacePool.Open()
 
-while ($listener.IsListening) {
+$handlerScript = {
+    param($context, $root, $mimeTypes, $compressible, $fileCache)
     try {
-        $context = $listener.GetContext()
         $request = $context.Request
         $response = $context.Response
 
@@ -55,32 +53,51 @@ while ($listener.IsListening) {
             $urlPath = "/index.html"
         }
 
-        $filePath = Join-Path $root ($urlPath.TrimStart("/").Replace("/", [System.IO.Path]::DirectorySeparatorChar))
+        $relativePath = $urlPath.TrimStart("/").Replace("/", [System.IO.Path]::DirectorySeparatorChar)
+        $filePath = [System.IO.Path]::GetFullPath((Join-Path $root $relativePath))
+        $rootFull = [System.IO.Path]::GetFullPath($root)
 
-        if (Test-Path $filePath -PathType Leaf) {
-            $ext = [System.IO.Path]::GetExtension($filePath).ToLower()
+        if ($filePath.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase) -and (Test-Path $filePath -PathType Leaf)) {
+            $fileInfo = [System.IO.FileInfo]::new($filePath)
+            $ext = $fileInfo.Extension.ToLower()
             $contentType = if ($mimeTypes.ContainsKey($ext)) { $mimeTypes[$ext] } else { "application/octet-stream" }
             $response.ContentType = $contentType
             $response.AddHeader("Access-Control-Allow-Origin", "*")
 
-            # High-performance Caching Headers
-            $response.AddHeader("Cache-Control", "no-cache, must-revalidate")
+            if ($ext -in @(".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ttf", ".css", ".js")) {
+                $response.AddHeader("Cache-Control", "public, max-age=604800")
+            } else {
+                $response.AddHeader("Cache-Control", "no-cache, must-revalidate")
+            }
 
-            $bytes = [System.IO.File]::ReadAllBytes($filePath)
+            $mtimeTicks = $fileInfo.LastWriteTimeUtc.Ticks
+            $cached = $fileCache[$filePath]
+            if (-not $cached -or $cached.Ticks -ne $mtimeTicks) {
+                $rawBytes = [System.IO.File]::ReadAllBytes($filePath)
+                $gzipBytes = $null
+                if ($ext -in $compressible -and $rawBytes.Length -gt 256) {
+                    $ms = New-Object System.IO.MemoryStream
+                    $gzip = New-Object System.IO.Compression.GZipStream($ms, [System.IO.Compression.CompressionMode]::Compress)
+                    $gzip.Write($rawBytes, 0, $rawBytes.Length)
+                    $gzip.Close()
+                    $gzipBytes = $ms.ToArray()
+                    $ms.Dispose()
+                }
+                $cached = @{ Ticks = $mtimeTicks; Raw = $rawBytes; Gzip = $gzipBytes }
+                $fileCache[$filePath] = $cached
+            }
+
             $acceptEncoding = $request.Headers["Accept-Encoding"]
-
-            # On-the-fly Gzip compression for text assets
-            if ($ext -in $compressible -and $acceptEncoding -and $acceptEncoding.Contains("gzip") -and $bytes.Length -gt 256) {
-                $compressed = Compress-Gzip $bytes
+            if ($cached.Gzip -and $acceptEncoding -and $acceptEncoding.Contains("gzip")) {
                 $response.AddHeader("Content-Encoding", "gzip")
                 $response.AddHeader("Vary", "Accept-Encoding")
-                $response.ContentLength64 = $compressed.Length
+                $response.ContentLength64 = $cached.Gzip.Length
                 $response.StatusCode = 200
-                $response.OutputStream.Write($compressed, 0, $compressed.Length)
+                $response.OutputStream.Write($cached.Gzip, 0, $cached.Gzip.Length)
             } else {
-                $response.ContentLength64 = $bytes.Length
+                $response.ContentLength64 = $cached.Raw.Length
                 $response.StatusCode = 200
-                $response.OutputStream.Write($bytes, 0, $bytes.Length)
+                $response.OutputStream.Write($cached.Raw, 0, $cached.Raw.Length)
             }
         } else {
             $response.StatusCode = 404
@@ -91,5 +108,29 @@ while ($listener.IsListening) {
         $response.Close()
     } catch {
         # ignore client disconnects
+    }
+}
+
+$activeJobs = New-Object System.Collections.ArrayList
+
+while ($listener.IsListening) {
+    try {
+        $context = $listener.GetContext()
+        $ps = [powershell]::Create()
+        $ps.RunspacePool = $runspacePool
+        [void]$ps.AddScript($handlerScript).AddArgument($context).AddArgument($root).AddArgument($mimeTypes).AddArgument($compressible).AddArgument($fileCache)
+        $handle = $ps.BeginInvoke()
+        [void]$activeJobs.Add(@{ PS = $ps; Handle = $handle })
+
+        # Reap completed jobs
+        for ($i = $activeJobs.Count - 1; $i -ge 0; $i--) {
+            if ($activeJobs[$i].Handle.IsCompleted) {
+                $activeJobs[$i].PS.EndInvoke($activeJobs[$i].Handle)
+                $activeJobs[$i].PS.Dispose()
+                $activeJobs.RemoveAt($i)
+            }
+        }
+    } catch {
+        # ignore listener interruptions
     }
 }
