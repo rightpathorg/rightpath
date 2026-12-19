@@ -91,6 +91,7 @@ export default function Home() {
     const newEntry = {
       id: `local-${Date.now()}`,
       name: donation.name || 'Kind Supporter',
+      photo: donation.photo || null,
       amount: Number(donation.amount) || 1200,
       cause: donation.cause || 'General',
       created_at: donation.created_at || new Date().toISOString(),

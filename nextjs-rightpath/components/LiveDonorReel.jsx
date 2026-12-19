@@ -32,7 +32,17 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
             style={{ background: 'linear-gradient(135deg, #ff9933 0%, #ffffff 50%, #138808 100%)' }}
           >
             <div className="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs">
-              <span>{getInitials(d.name)}</span>
+              {d.photo ? (
+                <img
+                  src={d.photo}
+                  alt={d.name || 'Donor'}
+                  width="48"
+                  height="48"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span>{getInitials(d.name)}</span>
+              )}
             </div>
             <span className="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">
               ₹{Number(d.amount || 0).toLocaleString('en-IN')}

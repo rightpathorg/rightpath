@@ -1,5 +1,35 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+
+function compressImageToAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read file'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.onload = () => {
+        const size = 96;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(reader.result);
+          return;
+        }
+        // Center square crop so portraits never stretch
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function DonationModal({ isOpen, onClose, onDonationComplete, defaultAmount = 1200, defaultCause = '' }) {
   const [frequency, setFrequency] = useState('one-time');
@@ -8,7 +38,11 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
   const [cause, setCause] = useState(defaultCause || 'General Corpus - Immediate Need');
   const [donorName, setDonorName] = useState('');
   const [donorEmail, setDonorEmail] = useState('');
+  const [donorPhoto, setDonorPhoto] = useState('');
+  const [photoError, setPhotoError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const cameraInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
 
   useEffect(() => {
     if (defaultAmount) setAmount(defaultAmount);
@@ -30,6 +64,24 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
 
   if (!isOpen) return null;
 
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setPhotoError('Please select a valid image.');
+      return;
+    }
+    try {
+      setPhotoError('');
+      const compressed = await compressImageToAvatar(file);
+      setDonorPhoto(compressed);
+    } catch {
+      setPhotoError('Could not process photo. Try another.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanName = donorName.trim() || 'Kind Supporter';
@@ -37,6 +89,7 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
       onDonationComplete({
         name: cleanName,
         email: donorEmail.trim() || null,
+        photo: donorPhoto || null,
         amount: Number(amount) || 1200,
         cause,
         frequency,
@@ -46,6 +99,8 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
     setSubmitted(true);
     setDonorName('');
     setDonorEmail('');
+    setDonorPhoto('');
+    setPhotoError('');
     setCustomAmount('');
     setTimeout(() => {
       onClose();
@@ -195,6 +250,87 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                     className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
                   />
                 </div>
+              </div>
+
+              {/* Optional Photo Upload / Mobile Camera Capture for Live Donor Reel */}
+              <div className="p-3 bg-surface-mint/65 border border-primary/20 rounded-xl">
+                <div className="flex items-center gap-3">
+                  {/* Live Circular Preview */}
+                  <div
+                    className="relative w-12 h-12 rounded-full p-[2px] flex-shrink-0"
+                    style={{ background: 'linear-gradient(135deg, #ff9933 0%, #ffffff 50%, #138808 100%)' }}
+                  >
+                    <div className="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center text-accent-sprout">
+                      {donorPhoto ? (
+                        <img src={donorPhoto} alt="Donor preview" className="w-full h-full object-cover" />
+                      ) : (
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-primary">Your Photo on Live Donor Reel (Optional)</p>
+                    <p className="text-[10px] text-text-muted leading-tight">Click selfie with camera or upload from gallery</p>
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <button
+                        type="button"
+                        onClick={() => cameraInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-[11px] font-bold hover:bg-[#153f30] active:scale-95 transition-all cursor-pointer"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        <span>Camera</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => galleryInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-primary border border-primary/30 text-[11px] font-bold hover:bg-surface-mint active:scale-95 transition-all cursor-pointer"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                          <circle cx="8.5" cy="8.5" r="1.5" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="m21 15-5-5L5 21" />
+                        </svg>
+                        <span>Gallery</span>
+                      </button>
+
+                      {donorPhoto && (
+                        <button
+                          type="button"
+                          onClick={() => setDonorPhoto('')}
+                          className="text-[11px] font-bold text-red-600 hover:underline px-1 cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    {photoError && <p className="text-[10px] text-red-600 mt-1">{photoError}</p>}
+                  </div>
+                </div>
+
+                {/* Hidden file inputs for Camera Capture & Gallery Upload */}
+                <input
+                  ref={cameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="user"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+                <input
+                  ref={galleryInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
               </div>
 
               {/* Submit Button */}

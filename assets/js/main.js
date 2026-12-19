@@ -35,6 +35,31 @@ function initImageFallbacks() {
    0. Dynamic Live Donor Reel (Updates Instantly on Every Donation)
    ========================================================================== */
 const LIVE_DONORS_KEY = 'rightpath_live_donors';
+let modalDonorPhotoData = '';
+
+function compressDonorPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read error'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('image error'));
+      img.onload = () => {
+        const size = 96;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(reader.result);
+        const minSide = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function readLiveDonors() {
   try {
@@ -84,11 +109,14 @@ function renderLiveDonorReel(donors) {
     const initials = parts.length <= 1 ? (parts[0] || 'RP').slice(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     const shortName = parts.length <= 1 ? (parts[0] || 'Supporter') : `${parts[0]} ${parts[parts.length - 1][0]}.`;
     const shortCause = String(d.cause || 'General').split(/[-–(]/)[0].trim().slice(0, 18) || 'General';
+    const avatarInner = d.photo
+      ? `<img src="${d.photo}" alt="${escapeDonorText(d.name)}" width="48" height="48" class="w-full h-full object-cover">`
+      : `<span>${escapeDonorText(initials)}</span>`;
     return `
       <div class="flex flex-col items-center flex-shrink-0 group cursor-default transition-all hover:scale-105">
         <div class="relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #ff9933 0%, #ffffff 50%, #138808 100%);">
           <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs">
-            <span>${escapeDonorText(initials)}</span>
+            ${avatarInner}
           </div>
           <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">₹${Number(d.amount || 0).toLocaleString('en-IN')}</span>
         </div>
@@ -115,6 +143,7 @@ function addLiveDonor(entry) {
   const donors = readLiveDonors();
   const updated = [{
     name: entry.name || 'Kind Supporter',
+    photo: entry.photo || null,
     amount: Number(entry.amount) || 1200,
     cause: entry.cause || 'General',
     created_at: new Date().toISOString()
@@ -129,6 +158,31 @@ function addLiveDonor(entry) {
 
 function initLiveDonorReel() {
   renderLiveDonorReel(readLiveDonors());
+  const preview = document.getElementById('modalDonorPhotoPreview');
+  const removeBtn = document.getElementById('modalDonorPhotoRemove');
+  const defaultIcon = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>';
+
+  const onFilePick = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    try {
+      modalDonorPhotoData = await compressDonorPhoto(file);
+      if (preview) preview.innerHTML = `<img src="${modalDonorPhotoData}" alt="Donor preview" class="w-full h-full object-cover">`;
+      if (removeBtn) removeBtn.classList.remove('hidden');
+    } catch {
+      // ignore invalid file
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  document.getElementById('modalDonorCameraInput')?.addEventListener('change', onFilePick);
+  document.getElementById('modalDonorGalleryInput')?.addEventListener('change', onFilePick);
+  removeBtn?.addEventListener('click', () => {
+    modalDonorPhotoData = '';
+    if (preview) preview.innerHTML = defaultIcon;
+    removeBtn.classList.add('hidden');
+  });
 }
 
 /* ==========================================================================
@@ -1006,9 +1060,15 @@ function initDonationSystem() {
         // Immediately add donor to Live Donor Reel
         addLiveDonor({
           name: donorName,
+          photo: modalDonorPhotoData || null,
           amount: globalSelectedAmount,
           cause: cause
         });
+        modalDonorPhotoData = '';
+        const previewEl = document.getElementById('modalDonorPhotoPreview');
+        const removeEl = document.getElementById('modalDonorPhotoRemove');
+        if (previewEl) previewEl.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>';
+        if (removeEl) removeEl.classList.add('hidden');
 
         if (window.RightPathSupabase && window.RightPathSupabase.saveDonation) {
           window.RightPathSupabase.saveDonation({
