@@ -4,6 +4,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   initNavbarInteractions();
+  initLiveDonorReel();
   initHopeParticles();
   initRotatingHeadline();
   initHeroTiltCard();
@@ -28,6 +29,106 @@ function initImageFallbacks() {
       }
     });
   });
+}
+
+/* ==========================================================================
+   0. Dynamic Live Donor Reel (Updates Instantly on Every Donation)
+   ========================================================================== */
+const LIVE_DONORS_KEY = 'rightpath_live_donors';
+
+function readLiveDonors() {
+  try {
+    const raw = localStorage.getItem(LIVE_DONORS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function escapeDonorText(str) {
+  return String(str || '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+function renderLiveDonorReel(donors) {
+  const container = document.getElementById('liveDonorContainer');
+  const countText = document.getElementById('liveDonorCountText');
+  if (!container) return;
+
+  if (countText) {
+    countText.innerHTML = donors.length > 0
+      ? `<strong class="text-primary font-bold">${donors.length} Live</strong> ${donors.length === 1 ? 'Supporter' : 'Supporters'}`
+      : '<span>Updates live on every donation</span>';
+  }
+
+  if (!donors.length) {
+    container.innerHTML = `
+      <button type="button" onclick="openDonationModal(1200)" class="flex items-center gap-2.5 text-left py-2 px-3 rounded-xl bg-surface-mint/60 border border-border-subtle hover:border-primary/40 transition-all">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
+        <span class="text-xs sm:text-sm text-on-surface-variant">
+          <strong class="text-primary font-bold">Be the first supporter today!</strong> Donate karke apna naam yahan live dekhein.
+        </span>
+      </button>
+    `;
+    return;
+  }
+
+  const buildItems = () => donors.map((d) => {
+    const parts = String(d.name || 'Kind Supporter').trim().split(/\s+/).filter(Boolean);
+    const initials = parts.length <= 1 ? (parts[0] || 'RP').slice(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    const shortName = parts.length <= 1 ? (parts[0] || 'Supporter') : `${parts[0]} ${parts[parts.length - 1][0]}.`;
+    const shortCause = String(d.cause || 'General').split(/[-–(]/)[0].trim().slice(0, 18) || 'General';
+    return `
+      <div class="flex flex-col items-center flex-shrink-0 group cursor-default transition-all hover:scale-105">
+        <div class="relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #ff9933 0%, #ffffff 50%, #138808 100%);">
+          <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs">
+            <span>${escapeDonorText(initials)}</span>
+          </div>
+          <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">₹${Number(d.amount || 0).toLocaleString('en-IN')}</span>
+        </div>
+        <span class="text-[11px] font-bold text-on-surface mt-1.5 max-w-[76px] truncate">${escapeDonorText(shortName)}</span>
+        <span class="text-[9px] text-text-muted max-w-[76px] truncate">${escapeDonorText(shortCause)}</span>
+      </div>
+    `;
+  }).join('');
+
+  if (donors.length >= 4) {
+    const html = buildItems();
+    container.innerHTML = `
+      <div class="marquee-track flex items-center">
+        <div class="flex items-center gap-5 pr-5 flex-shrink-0">${html}</div>
+        <div aria-hidden="true" class="flex items-center gap-5 pr-5 flex-shrink-0">${html}</div>
+      </div>
+    `;
+  } else {
+    container.innerHTML = `<div class="flex items-center gap-5 overflow-x-auto pb-1">${buildItems()}</div>`;
+  }
+}
+
+function addLiveDonor(entry) {
+  const donors = readLiveDonors();
+  const updated = [{
+    name: entry.name || 'Kind Supporter',
+    amount: Number(entry.amount) || 1200,
+    cause: entry.cause || 'General',
+    created_at: new Date().toISOString()
+  }, ...donors].slice(0, 30);
+  try {
+    localStorage.setItem(LIVE_DONORS_KEY, JSON.stringify(updated));
+  } catch {
+    // ignore storage errors
+  }
+  renderLiveDonorReel(updated);
+}
+
+function initLiveDonorReel() {
+  renderLiveDonorReel(readLiveDonors());
 }
 
 /* ==========================================================================
@@ -902,6 +1003,13 @@ function initDonationSystem() {
         const donorPan = document.getElementById('modalDonorPan')?.value || null;
         const cause = document.getElementById('modalProgramSelect')?.value || 'General Corpus';
 
+        // Immediately add donor to Live Donor Reel
+        addLiveDonor({
+          name: donorName,
+          amount: globalSelectedAmount,
+          cause: cause
+        });
+
         if (window.RightPathSupabase && window.RightPathSupabase.saveDonation) {
           window.RightPathSupabase.saveDonation({
             name: donorName,
@@ -934,6 +1042,13 @@ function initDonationSystem() {
         btn.disabled = true;
         btn.classList.add('opacity-70');
         btn.innerText = 'Redirecting to Secure Gateway...';
+
+        const pageCause = document.getElementById('selectedCause')?.value || 'General';
+        addLiveDonor({
+          name: 'Kind Supporter',
+          amount: globalSelectedAmount,
+          cause: pageCause
+        });
 
         setTimeout(() => {
           btn.classList.add('hidden');

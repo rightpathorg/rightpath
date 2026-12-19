@@ -208,8 +208,8 @@
               </a>
             </div>
 
-            <p class="hidden sm:block text-xs text-text-muted">
-              <strong class="text-primary font-bold">1,240+ Angels</strong> gave this month
+            <p id="liveDonorCountText" class="hidden sm:block text-xs text-text-muted">
+              <span>Updates live on every donation</span>
             </p>
             <button onclick="openDonationModal(1200)" class="text-xs text-primary hover:underline font-bold inline-flex items-center gap-0.5">
               <span>Join Reel</span>
@@ -236,159 +236,14 @@
           </button>
         </div>
 
-        <!-- Scrolling Donor Track (Donors Only) -->
-        <div class="marquee-container relative flex-1 min-w-0 overflow-hidden">
-          <div class="marquee-track flex items-center">
-            <!-- Items Pack 1 (Donors Only) -->
-            <div class="flex items-center gap-5 pr-5 flex-shrink-0">
-              <!-- Donor 1 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2NnH-OTYih1JSAsgDFOd8oXJjr2Lsq8V3ZmJRMXpUX38tBsN4-68MG6pPmE_OoRhyNGHPcF-9AIF08iIEtlYV8WW3cRqxaIQtH2TIhN7cSA43RGuKL1tysE_UsjTJdwaWa1rzjz0XnRnUagIRJKkWMVWwmd_0rgw5v8RDSMfKWjbql_j_xmUThaf4bCyJQ-ZsRSheQ-c9UTSETcJ1lnKXLBp0HwjCkg_w7uClxiU=w96-h96-c-rw" alt="Aarav Sharma" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹2,100</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Aarav S.</span>
-                <span class="text-[9px] text-text-muted truncate">Poshan Drive</span>
-              </div>
-
-              <!-- Donor 2 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcnucTpy09VSCm-0vHxJ8tjj2d8Dgm1GyHMiZSBtXA7LSSrw_zI-w93sn8fw8VEH-2f4AklTAg7-Y3EoW8Imn_bOPhc4dFMv75q3cz7vOjeeLo1gJg3PDnXIOzK1GUxQrZtZBjZCybVNAO940K-i1kx9ZOAgjEQEuUHwCsd1zk8_hVXT4lkXliW-YDU36OySuPveTtN9xBTegfk9bGZ7KS2qPRfZ77gLpRtoct4lY=w96-h96-c-rw" alt="Priya Mehta" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹5,000</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Priya M.</span>
-                <span class="text-[9px] text-text-muted truncate">Shiksha Kit</span>
-              </div>
-
-              <!-- Donor 3 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint flex items-center justify-center font-bold text-primary text-xs">
-                    RV
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹1,200</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Rohan V.</span>
-                <span class="text-[9px] text-text-muted truncate">1 Mo Meals</span>
-              </div>
-
-              <!-- Donor 4 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#b7d9a7] to-[#f59e0b] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoi9xx1Qy7pK9RFCB26Wg4y8y4siEq4OYg_unxfGglaBIzBFY3gHyCIoQLGIDw7GbeoUPQmlDjrkfKqQXBG8zlW3KIZcVnZk5fIEr_4rag8r7HXX9VQnuVxH0ZWeGMkvdcS7sNADtylwBG9aU4Ga32xom3bqyB11dMQvbgyZmpegB505SaJblKNgzq5Ty_KclSNSNUYhvq85akxh0UP-oUUuzOT4OvLgyJWrE8n3g=w96-h96-c-rw" alt="Kavita Singhal" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                  </div>
-                  <span class="absolute -bottom-1 bg-[#005134] text-[#b7d9a7] font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹10,000</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Kavita S.</span>
-                <span class="text-[9px] text-text-muted truncate">Child Sponsor</span>
-              </div>
-
-              <!-- Donor 5 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint flex items-center justify-center font-bold text-primary text-xs">
-                    VA
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹3,500</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Vikramaditya</span>
-                <span class="text-[9px] text-text-muted truncate">Medical Camp</span>
-              </div>
-
-              <!-- Donor 6 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5AfSNN1cNK_EeJvUU5HBDgPGtKSlOjgKAe7X_Dpfo0yOmoFkuFjYPZ7oi8AkRRjvpM5aG5ImiGptmsiURyuybkJPIIh7P_k-hjLNMEW0m0sa_yQVLt4b3CeVGswRDmHXtcAXnPbViWRdwcKBJ2aXTrF0Kuktak5HRy8HptpUusljuhqtyvBBR2J9e-zOT_M2YhAkCSZcWyF2zFrUdQpKZwflabG7tT1n6ZhIIO_k=w96-h96-c-rw" alt="Sneha Gupta" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹1,500</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Sneha G.</span>
-                <span class="text-[9px] text-text-muted truncate">Elder Care</span>
-              </div>
-            </div>
-
-            <!-- Items Pack 2 (Duplicate for Seamless Loop - Donors Only) -->
-            <div aria-hidden="true" class="flex items-center gap-5 pr-5 flex-shrink-0">
-              <!-- Donor 1 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2NnH-OTYih1JSAsgDFOd8oXJjr2Lsq8V3ZmJRMXpUX38tBsN4-68MG6pPmE_OoRhyNGHPcF-9AIF08iIEtlYV8WW3cRqxaIQtH2TIhN7cSA43RGuKL1tysE_UsjTJdwaWa1rzjz0XnRnUagIRJKkWMVWwmd_0rgw5v8RDSMfKWjbql_j_xmUThaf4bCyJQ-ZsRSheQ-c9UTSETcJ1lnKXLBp0HwjCkg_w7uClxiU=w96-h96-c-rw" alt="Aarav Sharma" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹2,100</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Aarav S.</span>
-                <span class="text-[9px] text-text-muted truncate">Poshan Drive</span>
-              </div>
-
-              <!-- Donor 2 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcnucTpy09VSCm-0vHxJ8tjj2d8Dgm1GyHMiZSBtXA7LSSrw_zI-w93sn8fw8VEH-2f4AklTAg7-Y3EoW8Imn_bOPhc4dFMv75q3cz7vOjeeLo1gJg3PDnXIOzK1GUxQrZtZBjZCybVNAO940K-i1kx9ZOAgjEQEuUHwCsd1zk8_hVXT4lkXliW-YDU36OySuPveTtN9xBTegfk9bGZ7KS2qPRfZ77gLpRtoct4lY=w96-h96-c-rw" alt="Priya Mehta" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹5,000</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Priya M.</span>
-                <span class="text-[9px] text-text-muted truncate">Shiksha Kit</span>
-              </div>
-
-              <!-- Donor 3 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint flex items-center justify-center font-bold text-primary text-xs">
-                    RV
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹1,200</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Rohan V.</span>
-                <span class="text-[9px] text-text-muted truncate">1 Mo Meals</span>
-              </div>
-
-              <!-- Donor 4 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#b7d9a7] to-[#f59e0b] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoi9xx1Qy7pK9RFCB26Wg4y8y4siEq4OYg_unxfGglaBIzBFY3gHyCIoQLGIDw7GbeoUPQmlDjrkfKqQXBG8zlW3KIZcVnZk5fIEr_4rag8r7HXX9VQnuVxH0ZWeGMkvdcS7sNADtylwBG9aU4Ga32xom3bqyB11dMQvbgyZmpegB505SaJblKNgzq5Ty_KclSNSNUYhvq85akxh0UP-oUUuzOT4OvLgyJWrE8n3g=w96-h96-c-rw" alt="Kavita Singhal" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                  </div>
-                  <span class="absolute -bottom-1 bg-[#005134] text-[#b7d9a7] font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹10,000</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Kavita S.</span>
-                <span class="text-[9px] text-text-muted truncate">Child Sponsor</span>
-              </div>
-
-              <!-- Donor 5 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint flex items-center justify-center font-bold text-primary text-xs">
-                    VA
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹3,500</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Vikramaditya</span>
-                <span class="text-[9px] text-text-muted truncate">Medical Camp</span>
-              </div>
-
-              <!-- Donor 6 -->
-              <div class="flex flex-col items-center flex-shrink-0 group cursor-pointer transition-all hover:scale-105">
-                <div class="relative w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#005134] via-[#80b98e] to-[#b7d9a7] flex items-center justify-center shadow-sm">
-                  <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-surface-mint">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5AfSNN1cNK_EeJvUU5HBDgPGtKSlOjgKAe7X_Dpfo0yOmoFkuFjYPZ7oi8AkRRjvpM5aG5ImiGptmsiURyuybkJPIIh7P_k-hjLNMEW0m0sa_yQVLt4b3CeVGswRDmHXtcAXnPbViWRdwcKBJ2aXTrF0Kuktak5HRy8HptpUusljuhqtyvBBR2J9e-zOT_M2YhAkCSZcWyF2zFrUdQpKZwflabG7tT1n6ZhIIO_k=w96-h96-c-rw" alt="Sneha Gupta" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                  </div>
-                  <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-white shadow-sm">₹1,500</span>
-                </div>
-                <span class="text-[11px] font-bold text-on-surface mt-1 truncate">Sneha G.</span>
-                <span class="text-[9px] text-text-muted truncate">Elder Care</span>
-              </div>
-            </div>
-          </div>
+        <!-- Dynamic Live Donor Track (Populated automatically when someone donates) -->
+        <div id="liveDonorContainer" class="marquee-container relative flex-1 min-w-0 overflow-hidden">
+          <button type="button" onclick="openDonationModal(1200)" class="flex items-center gap-2.5 text-left py-2 px-3 rounded-xl bg-surface-mint/60 border border-border-subtle hover:border-primary/40 transition-all">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
+            <span class="text-xs sm:text-sm text-on-surface-variant">
+              <strong class="text-primary font-bold">Be the first supporter today!</strong> Donate karke apna naam yahan live dekhein.
+            </span>
+          </button>
         </div>
       </div>
       <!-- Subtle Tiranga Bottom Accent Bar -->

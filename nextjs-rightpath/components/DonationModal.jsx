@@ -1,11 +1,13 @@
 'use client';
 import { useState, useEffect } from 'react';
 
-export default function DonationModal({ isOpen, onClose, defaultAmount = 1200, defaultCause = '' }) {
+export default function DonationModal({ isOpen, onClose, onDonationComplete, defaultAmount = 1200, defaultCause = '' }) {
   const [frequency, setFrequency] = useState('one-time');
   const [amount, setAmount] = useState(defaultAmount);
   const [customAmount, setCustomAmount] = useState('');
   const [cause, setCause] = useState(defaultCause || 'General Corpus - Immediate Need');
+  const [donorName, setDonorName] = useState('');
+  const [donorEmail, setDonorEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
@@ -30,10 +32,24 @@ export default function DonationModal({ isOpen, onClose, defaultAmount = 1200, d
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const cleanName = donorName.trim() || 'Kind Supporter';
+    if (typeof onDonationComplete === 'function') {
+      onDonationComplete({
+        name: cleanName,
+        email: donorEmail.trim() || null,
+        amount: Number(amount) || 1200,
+        cause,
+        frequency,
+        created_at: new Date().toISOString(),
+      });
+    }
     setSubmitted(true);
+    setDonorName('');
+    setDonorEmail('');
+    setCustomAmount('');
     setTimeout(() => {
       onClose();
-    }, 2000);
+    }, 1800);
   };
 
   return (
@@ -160,11 +176,24 @@ export default function DonationModal({ isOpen, onClose, defaultAmount = 1200, d
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <div>
                   <label className="block text-xs font-bold text-on-surface mb-0.5">Full Name *</label>
-                  <input type="text" required placeholder="e.g. Ananya Sen" className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary" />
+                  <input
+                    type="text"
+                    required
+                    value={donorName}
+                    onChange={(e) => setDonorName(e.target.value)}
+                    placeholder="e.g. Ananya Sen"
+                    className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-on-surface mb-0.5">Email Address (Optional)</label>
-                  <input type="email" placeholder="ananya@example.com" className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary" />
+                  <input
+                    type="email"
+                    value={donorEmail}
+                    onChange={(e) => setDonorEmail(e.target.value)}
+                    placeholder="ananya@example.com"
+                    className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                  />
                 </div>
               </div>
 

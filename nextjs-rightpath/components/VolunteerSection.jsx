@@ -1,15 +1,27 @@
 'use client';
 import { useState } from 'react';
 
-export default function VolunteerSection({ onOpenDonation }) {
+export default function VolunteerSection({ onOpenDonation, onDonationComplete }) {
   const [selectedCause, setSelectedCause] = useState('General Corpus - Where Needed Most');
   const [amount, setAmount] = useState(1200);
   const [customAmount, setCustomAmount] = useState('');
+  const [donorName, setDonorName] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (typeof onDonationComplete === 'function') {
+      onDonationComplete({
+        name: donorName.trim() || 'Kind Supporter',
+        amount: Number(amount) || 1200,
+        cause: selectedCause,
+        frequency: 'one-time',
+        created_at: new Date().toISOString(),
+      });
+    }
     setIsSuccess(true);
+    setDonorName('');
+    setCustomAmount('');
   };
 
   return (
@@ -95,20 +107,33 @@ export default function VolunteerSection({ onOpenDonation }) {
                     </div>
                   </div>
 
-                  {/* Custom Amount */}
-                  <div>
-                    <label className="block text-xs font-bold text-on-surface mb-1">Custom Amount (₹)</label>
-                    <input
-                      type="number"
-                      min="100"
-                      placeholder="Other amount"
-                      value={customAmount}
-                      onChange={(e) => {
-                        setCustomAmount(e.target.value);
-                        if (e.target.value) setAmount(Number(e.target.value));
-                      }}
-                      className="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary font-medium"
-                    />
+                  {/* Donor Name & Custom Amount */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-on-surface mb-1">Your Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Rahul Verma"
+                        value={donorName}
+                        onChange={(e) => setDonorName(e.target.value)}
+                        className="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary font-medium"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-on-surface mb-1">Custom Amount (₹)</label>
+                      <input
+                        type="number"
+                        min="100"
+                        placeholder="Other amount"
+                        value={customAmount}
+                        onChange={(e) => {
+                          setCustomAmount(e.target.value);
+                          if (e.target.value) setAmount(Number(e.target.value));
+                        }}
+                        className="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary font-medium"
+                      />
+                    </div>
                   </div>
 
                   {/* Trust Notice */}
