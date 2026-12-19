@@ -51,7 +51,7 @@ export default function Home() {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || SUPABASE_URL.includes('YOUR_PROJECT_ID')) return;
     try {
       const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/donations?select=id,donor_name,amount,cause,created_at&order=created_at.desc&limit=${MAX_DONORS}`,
+        `${SUPABASE_URL}/rest/v1/donations?select=id,donor_name,donor_photo,amount,cause,created_at&order=created_at.desc&limit=${MAX_DONORS}`,
         {
           headers: {
             apikey: SUPABASE_ANON_KEY,
@@ -65,6 +65,7 @@ export default function Home() {
         const mapped = rows.map((row) => ({
           id: row.id || row.created_at,
           name: row.donor_name || 'Kind Supporter',
+          photo: row.donor_photo || null,
           amount: Number(row.amount) || 0,
           cause: row.cause || 'General',
           created_at: row.created_at,
@@ -118,6 +119,7 @@ export default function Home() {
           body: JSON.stringify({
             donor_name: newEntry.name,
             donor_email: donation.email || null,
+            donor_photo: newEntry.photo || null,
             amount: newEntry.amount,
             frequency: donation.frequency || 'one-time',
             cause: newEntry.cause,
