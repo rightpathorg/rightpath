@@ -179,7 +179,8 @@ header.is-scrolled .navbar-island {
 }
 
 #initiatives {
-  background: linear-gradient(170deg, #fffaf4 0%, #ffffff 50%, #f2faf3 100%) !important;
+  background: linear-gradient(150deg, #22160c 0%, #0e2130 46%, #0a2d18 100%) !important;
+  color: #ffffff;
 }
 
 #stories {
@@ -206,8 +207,12 @@ header.is-scrolled .navbar-island {
 }
 
 .initiative-card:hover {
-  border-color: rgba(255, 153, 51, 0.45);
-  box-shadow: 0 12px 28px -8px rgba(255, 153, 51, 0.16), 0 8px 20px -10px rgba(19, 136, 8, 0.22);
+  border-color: rgba(255, 153, 51, 0.55);
+  box-shadow: 0 14px 32px -8px rgba(255, 153, 51, 0.22), 0 10px 24px -10px rgba(19, 136, 8, 0.28);
+}
+
+.initiative-progress-fill {
+  background: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #4ade80 100%);
 }
 
 #heroDynamicDonateBtn {

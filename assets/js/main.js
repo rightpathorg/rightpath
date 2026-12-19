@@ -586,9 +586,9 @@ function initInitiativeFilters() {
       const category = btn.getAttribute('data-filter') || 'all';
 
       filterBtns.forEach((b) => {
-        b.className = 'initiative-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-text-muted hover:text-primary transition-all';
+        b.className = 'initiative-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap bg-white/10 text-[#d3e7da] border border-white/15 hover:bg-white/20 hover:text-white transition-all';
       });
-      btn.className = 'initiative-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-primary text-white shadow-sm transition-all';
+      btn.className = 'initiative-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-accent-sprout text-primary border border-accent-sprout shadow-sm transition-all';
 
       cards.forEach((card) => {
         const cardCat = card.getAttribute('data-category');

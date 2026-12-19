@@ -94,18 +94,18 @@ export default function Initiatives({ onOpenDonation }) {
   const filtered = filter === 'all' ? programs : programs.filter((p) => p.category === filter);
 
   return (
-    <section id="initiatives" className="w-full py-16 lg:py-24 bg-surface-pale relative">
-      <div className="max-w-[72rem] mx-auto px-4 sm:px-6 md:px-8">
+    <section id="initiatives" className="w-full py-16 lg:py-24 text-white relative overflow-hidden">
+      <div className="max-w-[72rem] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 bg-surface-mint px-3 py-1 rounded-full text-primary mb-2">
+            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-accent-sprout mb-2">
               <span className="material-symbols-outlined text-sm">hub</span>
               <span className="text-xs font-bold uppercase tracking-wider">Ground Operations</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-on-surface tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
               Our Core Initiatives & Action Pillars
             </h2>
-            <p className="text-sm text-on-surface-variant max-w-xl mt-1">
+            <p className="text-sm text-[#d3e7da] max-w-xl mt-1">
               A comprehensive lifecycle approach addressing holistic growth from formative childhood education to elderly compassionate healthcare.
             </p>
           </div>
@@ -122,7 +122,11 @@ export default function Initiatives({ onOpenDonation }) {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${filter === tab.id ? 'bg-primary text-white font-bold shadow-sm' : 'text-text-muted hover:text-primary'}`}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm whitespace-nowrap transition-all border ${
+                  filter === tab.id
+                    ? 'bg-accent-sprout text-primary font-bold border-accent-sprout shadow-sm'
+                    : 'bg-white/10 text-[#d3e7da] font-semibold border-white/15 hover:bg-white/20 hover:text-white'
+                }`}
               >
                 {tab.label}
               </button>
@@ -135,10 +139,10 @@ export default function Initiatives({ onOpenDonation }) {
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="initiative-card dynamic-spotlight-card bg-white rounded-2xl border border-border-subtle overflow-hidden flex flex-col justify-between hover:shadow-xl transition-all duration-300 group"
+              className="initiative-card dynamic-spotlight-card bg-white/10 rounded-2xl border border-white/15 overflow-hidden flex flex-col justify-between hover:bg-white/15 transition-all duration-300 group"
             >
               <div>
-                <div className="relative h-48 bg-surface-mint overflow-hidden">
+                <div className="relative h-48 bg-[#0b2419] overflow-hidden">
                   <img
                     src={item.img}
                     alt={item.title}
@@ -149,20 +153,20 @@ export default function Initiatives({ onOpenDonation }) {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
                   />
-                  <span className="absolute top-3 left-3 bg-[#153f30] text-accent-sprout text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                  <span className="absolute top-3 left-3 bg-[#0c2231]/90 text-accent-sprout border border-accent-sprout/40 text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                     {item.tag}
                   </span>
                 </div>
                 <div className="p-5 space-y-2">
-                  <h3 className="text-base sm:text-lg font-bold text-on-surface">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{item.desc}</p>
+                  <h3 className="text-base sm:text-lg font-bold text-white">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-[#d3e7da] leading-relaxed">{item.desc}</p>
                   <div className="pt-2 space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-text-muted">{item.target}</span>
-                      <span className="text-primary font-bold">{item.achieved} Achieved</span>
+                      <span className="text-[#b2d5bf]">{item.target}</span>
+                      <span className="text-accent-sprout font-bold">{item.achieved} Achieved</span>
                     </div>
-                    <div className="w-full h-2 bg-surface-mint rounded-full overflow-hidden">
-                      <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${item.pct}%` }} />
+                    <div className="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+                      <div className="initiative-progress-fill h-full rounded-full transition-all duration-500" style={{ width: `${item.pct}%` }} />
                     </div>
                   </div>
                 </div>
@@ -170,7 +174,7 @@ export default function Initiatives({ onOpenDonation }) {
               <div className="p-5 pt-0">
                 <button
                   onClick={() => onOpenDonation(item.amt, item.title)}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-surface-mint hover:bg-primary text-primary hover:text-white text-xs sm:text-sm font-bold py-2.5 rounded-xl transition-all"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-accent-sprout hover:bg-white text-primary text-xs sm:text-sm font-bold py-2.5 rounded-xl transition-all shadow-sm"
                 >
                   <span>{item.btnLabel}</span>
                   <span className="material-symbols-outlined text-sm">{item.icon}</span>
@@ -180,6 +184,7 @@ export default function Initiatives({ onOpenDonation }) {
           ))}
         </div>
       </div>
+      <div className="tricolor-accent-bar absolute bottom-0 left-0 right-0 z-20" aria-hidden="true" />
     </section>
   );
 }
