@@ -17,10 +17,14 @@ export default function Stories() {
           <div className="bg-white/10 border border-white/15 p-6 rounded-2xl backdrop-blur-sm flex flex-col sm:flex-row gap-5 items-start hover:bg-white/15 transition-all">
             <div className="w-24 h-24 rounded-2xl overflow-hidden flex-shrink-0 border-2 border-accent-sprout/40 shadow-md">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA53L41VmCnbxr-Ar_vCGGbX1K7KDsvf907kldNHDfTHzsdW8Fb0ps9VHs_5_E95OGzfmHlkLOuO1spl8xtrnA8P_9GlDuKQZw21qKk8MYcoI03qfrQQRg6t0goeIXSBzqLYQIl6QdmX_LXTOUNXX4S-P1Y29oYls4MMit_DoXY_BlD9qBnbYFQ7RwU6LNwddlfPi2kiol3Ik9qkF6PNE-DVY0Gdgk3t_7Uqq5DHwM"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA53L41VmCnbxr-Ar_vCGGbX1K7KDsvf907kldNHDfTHzsdW8Fb0ps9VHs_5_E95OGzfmHlkLOuO1spl8xtrnA8P_9GlDuKQZw21qKk8MYcoI03qfrQQRg6t0goeIXSBzqLYQIl6QdmX_LXTOUNXX4S-P1Y29oYls4MMit_DoXY_BlD9qBnbYFQ7RwU6LNwddlfPi2kiol3Ik9qkF6PNE-DVY0Gdgk3t_7Uqq5DHwM=w192-h192-c-rw"
                 alt="Aarti Kumari"
+                width="96"
+                height="96"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
-                onError={(e) => { e.currentTarget.src = '/images/rightpath_logo.png'; }}
+                onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
               />
             </div>
             <div className="space-y-2">
@@ -42,10 +46,14 @@ export default function Stories() {
           <div className="bg-white/10 border border-white/15 p-6 rounded-2xl backdrop-blur-sm flex flex-col sm:flex-row gap-5 items-start hover:bg-white/15 transition-all">
             <div className="w-24 h-24 rounded-2xl overflow-hidden flex-shrink-0 border-2 border-accent-sprout/40 shadow-md">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJtBdzAENy8GVTE3ZPWr6gnPHGdC4h27IWVIdB5269Vb5NB-leqr7uSIEkwUVOYfwoMyw9QA0emTN3L8PulxRE26jllO5JBSzTnrO581n854dOW79dG1QAGbQPCgRk1XlARp8h99QI0Pk59s42DrKigTU0snkVE6HDG87IVabKdXFiAkOWnEYMYwWs_OO0eZjBjXggmxxOwPISXDq6IexwE3ETwalk9xB424poUVE"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJtBdzAENy8GVTE3ZPWr6gnPHGdC4h27IWVIdB5269Vb5NB-leqr7uSIEkwUVOYfwoMyw9QA0emTN3L8PulxRE26jllO5JBSzTnrO581n854dOW79dG1QAGbQPCgRk1XlARp8h99QI0Pk59s42DrKigTU0snkVE6HDG87IVabKdXFiAkOWnEYMYwWs_OO0eZjBjXggmxxOwPISXDq6IexwE3ETwalk9xB424poUVE=w192-h192-c-rw"
                 alt="Sunita Devi"
+                width="96"
+                height="96"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
-                onError={(e) => { e.currentTarget.src = '/images/rightpath_logo.png'; }}
+                onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
               />
             </div>
             <div className="space-y-2">

@@ -14,7 +14,7 @@ const programs = [
     amt: 500,
     btnLabel: 'Sponsor a Student (₹500/mo)',
     icon: 'favorite',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA6y6wrEUvUzycGNHRGWgrGzx956jVNJhocB0Sh23L85wX_NnoGKxYl96dqgRZLfsZZ-BeOB5SxawqiojgnszMq_yrKv8UpcipaEusk2sYTBMUw6Jtz4LtlZQ5rYr3X99K5Ju0jmGP0iX3uSL2ZpheGq-R9OKfhUEwj9nmowdmwuRvaEQkn6gDNCxpOVYEhmtQE9NsGLO3q3SstMQI22pHpfxDslxwq_BW_5Pq-lAM'
+    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA6y6wrEUvUzycGNHRGWgrGzx956jVNJhocB0Sh23L85wX_NnoGKxYl96dqgRZLfsZZ-BeOB5SxawqiojgnszMq_yrKv8UpcipaEusk2sYTBMUw6Jtz4LtlZQ5rYr3X99K5Ju0jmGP0iX3uSL2ZpheGq-R9OKfhUEwj9nmowdmwuRvaEQkn6gDNCxpOVYEhmtQE9NsGLO3q3SstMQI22pHpfxDslxwq_BW_5Pq-lAM=w560-rw'
   },
   {
     id: 2,
@@ -28,7 +28,7 @@ const programs = [
     amt: 1200,
     btnLabel: 'Feed 10 Kids (₹1,200)',
     icon: 'restaurant',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBXObVM1hJ_4mLledVWvVMwHMgsPnuirGwDeA-_VYb4cg85u7FEqBmkibF8vXJMQXgovucR9oRvSRZnUTHIwV41ROsuja9Z2ipWLA-Jz8Q8FgJzsR4-Sl83mOoA9xlHnACptIFusT4dhuHY43N0R-QPjAxZBgHaF9ZZaVMX_SKDNBnb-gIJ8jlBUge0_X7hII2TcDTWC1C8AcJZE48xrxws0TFBsUEcxjL_URbodUk'
+    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBXObVM1hJ_4mLledVWvVMwHMgsPnuirGwDeA-_VYb4cg85u7FEqBmkibF8vXJMQXgovucR9oRvSRZnUTHIwV41ROsuja9Z2ipWLA-Jz8Q8FgJzsR4-Sl83mOoA9xlHnACptIFusT4dhuHY43N0R-QPjAxZBgHaF9ZZaVMX_SKDNBnb-gIJ8jlBUge0_X7hII2TcDTWC1C8AcJZE48xrxws0TFBsUEcxjL_URbodUk=w560-rw'
   },
   {
     id: 3,
@@ -42,7 +42,7 @@ const programs = [
     amt: 850,
     btnLabel: 'Medical Kit (₹850)',
     icon: 'medical_services',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAODBNY1hNK-ngOgs12vdD_Uta5mtvuQr07pgMB7S1EXtOSBr_NheCgo_fN7WV8D89XN7vzXyaLmVoLIztgDPmM5Gr7INeNVJSuGoy5ybU98JtWfnvQPUAagtvqC4y23nLuYAkv37CyrfAwDkOBogCM6-H-IEe_St_L0oo9u6zjFimW18fRukI5NTWPxIZLdkMpo0yLCYIQn_YEaG6gwLoCnwCoTBrvqZEv1GnkGQE'
+    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAODBNY1hNK-ngOgs12vdD_Uta5mtvuQr07pgMB7S1EXtOSBr_NheCgo_fN7WV8D89XN7vzXyaLmVoLIztgDPmM5Gr7INeNVJSuGoy5ybU98JtWfnvQPUAagtvqC4y23nLuYAkv37CyrfAwDkOBogCM6-H-IEe_St_L0oo9u6zjFimW18fRukI5NTWPxIZLdkMpo0yLCYIQn_YEaG6gwLoCnwCoTBrvqZEv1GnkGQE=w560-rw'
   },
   {
     id: 4,
@@ -56,7 +56,7 @@ const programs = [
     amt: 3000,
     btnLabel: 'Empower a Woman (₹3,000)',
     icon: 'work',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCrWLMz2kRyTIqpM4RPgAWKY6xnWuxaUuGr37btzyjO7rX1mPZxpwfPsS5T9qo8VUDIxRbgDqGRZDeAZjwAH2imEBYpbNRwsNjnVbqTBbHBNfih7ngohyjirHVn-PnJHnjCujQTfBZwgf3I9FoogZb5dykytiWkuwQsmiUtzJGAGBCcPfLf2HBlKrC3j0RPBmZ-wueiRXjzFoCf97Vo4FnbLBTTfsvvWQWN9KiCCy8'
+    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCrWLMz2kRyTIqpM4RPgAWKY6xnWuxaUuGr37btzyjO7rX1mPZxpwfPsS5T9qo8VUDIxRbgDqGRZDeAZjwAH2imEBYpbNRwsNjnVbqTBbHBNfih7ngohyjirHVn-PnJHnjCujQTfBZwgf3I9FoogZb5dykytiWkuwQsmiUtzJGAGBCcPfLf2HBlKrC3j0RPBmZ-wueiRXjzFoCf97Vo4FnbLBTTfsvvWQWN9KiCCy8=w560-rw'
   },
   {
     id: 5,
@@ -70,7 +70,7 @@ const programs = [
     amt: 1500,
     btnLabel: 'Elder Medicine Pack (₹1,500)',
     icon: 'elderly',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDr6Im1Zk_n_y9kD9carjLtryUmvZPaGAhNsYRF2HZlmkV3_0_B6BsEqbCgPgdzwnkqI2Z8rHo4Na6aKwUtmy3p93hBL83ib1aW53_S-TmgvXp1sDL4SBnr0jnz1Hn_iiHzBaWghTqd9yWF5P9rTfwdNVce1qxwz_1wdvADS5wSYZ5wdOjmLIEhFBjHDhLeevKJs9yBu2IKvmvqLaa3-xqatjR4aoaRpnqxMgkzGuY'
+    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDr6Im1Zk_n_y9kD9carjLtryUmvZPaGAhNsYRF2HZlmkV3_0_B6BsEqbCgPgdzwnkqI2Z8rHo4Na6aKwUtmy3p93hBL83ib1aW53_S-TmgvXp1sDL4SBnr0jnz1Hn_iiHzBaWghTqd9yWF5P9rTfwdNVce1qxwz_1wdvADS5wSYZ5wdOjmLIEhFBjHDhLeevKJs9yBu2IKvmvqLaa3-xqatjR4aoaRpnqxMgkzGuY=w560-rw'
   },
   {
     id: 6,
@@ -84,7 +84,7 @@ const programs = [
     amt: 600,
     btnLabel: 'Plant 5 Trees (₹600)',
     icon: 'nature',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAa1x5UGjmu7bv5R9-ML3R2CBMxVrWfPa5biaSLp-wzbCkBZ37D3c5VPWQvNMz2J-9paEGpcXQmknx0UWYuCukP3IvLP5sCoqiiDmhkG7og1mh2_zYHFmpDSEqOuQcyys_dkUUkl8VghbaQdl0HJhbz_jojJI4aDcHS54WMZvzrkjbT-QjScRtb5ezq3FcDsh6w8l3ArDrOtDk6ZL--ftjDe_z_4oU2aupRjxrKwEA'
+    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAa1x5UGjmu7bv5R9-ML3R2CBMxVrWfPa5biaSLp-wzbCkBZ37D3c5VPWQvNMz2J-9paEGpcXQmknx0UWYuCukP3IvLP5sCoqiiDmhkG7og1mh2_zYHFmpDSEqOuQcyys_dkUUkl8VghbaQdl0HJhbz_jojJI4aDcHS54WMZvzrkjbT-QjScRtb5ezq3FcDsh6w8l3ArDrOtDk6ZL--ftjDe_z_4oU2aupRjxrKwEA=w560-rw'
   }
 ];
 
@@ -135,15 +135,19 @@ export default function Initiatives({ onOpenDonation }) {
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="dynamic-spotlight-card bg-white rounded-2xl border border-border-subtle overflow-hidden flex flex-col justify-between hover:shadow-xl transition-all duration-300 group"
+              className="initiative-card dynamic-spotlight-card bg-white rounded-2xl border border-border-subtle overflow-hidden flex flex-col justify-between hover:shadow-xl transition-all duration-300 group"
             >
               <div>
                 <div className="relative h-48 bg-surface-mint overflow-hidden">
                   <img
                     src={item.img}
                     alt={item.title}
+                    width="400"
+                    height="192"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => { e.currentTarget.src = '/images/rightpath_logo.png'; }}
+                    onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
                   />
                   <span className="absolute top-3 left-3 bg-[#153f30] text-accent-sprout text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                     {item.tag}

@@ -1,12 +1,12 @@
 'use client';
 
 const donors = [
-  { name: 'Aarav S.', amount: '₹2,100', cause: 'Poshan Drive', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD2NnH-OTYih1JSAsgDFOd8oXJjr2Lsq8V3ZmJRMXpUX38tBsN4-68MG6pPmE_OoRhyNGHPcF-9AIF08iIEtlYV8WW3cRqxaIQtH2TIhN7cSA43RGuKL1tysE_UsjTJdwaWa1rzjz0XnRnUagIRJKkWMVWwmd_0rgw5v8RDSMfKWjbql_j_xmUThaf4bCyJQ-ZsRSheQ-c9UTSETcJ1lnKXLBp0HwjCkg_w7uClxiU' },
-  { name: 'Priya M.', amount: '₹5,000', cause: 'Shiksha Kit', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDcnucTpy09VSCm-0vHxJ8tjj2d8Dgm1GyHMiZSBtXA7LSSrw_zI-w93sn8fw8VEH-2f4AklTAg7-Y3EoW8Imn_bOPhc4dFMv75q3cz7vOjeeLo1gJg3PDnXIOzK1GUxQrZtZBjZCybVNAO940K-i1kx9ZOAgjEQEuUHwCsd1zk8_hVXT4lkXliW-YDU36OySuPveTtN9xBTegfk9bGZ7KS2qPRfZ77gLpRtoct4lY' },
+  { name: 'Aarav S.', amount: '₹2,100', cause: 'Poshan Drive', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD2NnH-OTYih1JSAsgDFOd8oXJjr2Lsq8V3ZmJRMXpUX38tBsN4-68MG6pPmE_OoRhyNGHPcF-9AIF08iIEtlYV8WW3cRqxaIQtH2TIhN7cSA43RGuKL1tysE_UsjTJdwaWa1rzjz0XnRnUagIRJKkWMVWwmd_0rgw5v8RDSMfKWjbql_j_xmUThaf4bCyJQ-ZsRSheQ-c9UTSETcJ1lnKXLBp0HwjCkg_w7uClxiU=w96-h96-c-rw' },
+  { name: 'Priya M.', amount: '₹5,000', cause: 'Shiksha Kit', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDcnucTpy09VSCm-0vHxJ8tjj2d8Dgm1GyHMiZSBtXA7LSSrw_zI-w93sn8fw8VEH-2f4AklTAg7-Y3EoW8Imn_bOPhc4dFMv75q3cz7vOjeeLo1gJg3PDnXIOzK1GUxQrZtZBjZCybVNAO940K-i1kx9ZOAgjEQEuUHwCsd1zk8_hVXT4lkXliW-YDU36OySuPveTtN9xBTegfk9bGZ7KS2qPRfZ77gLpRtoct4lY=w96-h96-c-rw' },
   { name: 'Rohan V.', amount: '₹1,200', cause: '1 Mo Meals', initials: 'RV' },
-  { name: 'Kavita S.', amount: '₹10,000', cause: 'Child Sponsor', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAoi9xx1Qy7pK9RFCB26Wg4y8y4siEq4OYg_unxfGglaBIzBFY3gHyCIoQLGIDw7GbeoUPQmlDjrkfKqQXBG8zlW3KIZcVnZk5fIEr_4rag8r7HXX9VQnuVxH0ZWeGMkvdcS7sNADtylwBG9aU4Ga32xom3bqyB11dMQvbgyZmpegB505SaJblKNgzq5Ty_KclSNSNUYhvq85akxh0UP-oUUuzOT4OvLgyJWrE8n3g' },
+  { name: 'Kavita S.', amount: '₹10,000', cause: 'Child Sponsor', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAoi9xx1Qy7pK9RFCB26Wg4y8y4siEq4OYg_unxfGglaBIzBFY3gHyCIoQLGIDw7GbeoUPQmlDjrkfKqQXBG8zlW3KIZcVnZk5fIEr_4rag8r7HXX9VQnuVxH0ZWeGMkvdcS7sNADtylwBG9aU4Ga32xom3bqyB11dMQvbgyZmpegB505SaJblKNgzq5Ty_KclSNSNUYhvq85akxh0UP-oUUuzOT4OvLgyJWrE8n3g=w96-h96-c-rw' },
   { name: 'Vikramaditya', amount: '₹3,500', cause: 'Medical Camp', initials: 'VA' },
-  { name: 'Sneha G.', amount: '₹1,500', cause: 'Elder Care', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD5AfSNN1cNK_EeJvUU5HBDgPGtKSlOjgKAe7X_Dpfo0yOmoFkuFjYPZ7oi8AkRRjvpM5aG5ImiGptmsiURyuybkJPIIh7P_k-hjLNMEW0m0sa_yQVLt4b3CeVGswRDmHXtcAXnPbViWRdwcKBJ2aXTrF0Kuktak5HRy8HptpUusljuhqtyvBBR2J9e-zOT_M2YhAkCSZcWyF2zFrUdQpKZwflabG7tT1n6ZhIIO_k' }
+  { name: 'Sneha G.', amount: '₹1,500', cause: 'Elder Care', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD5AfSNN1cNK_EeJvUU5HBDgPGtKSlOjgKAe7X_Dpfo0yOmoFkuFjYPZ7oi8AkRRjvpM5aG5ImiGptmsiURyuybkJPIIh7P_k-hjLNMEW0m0sa_yQVLt4b3CeVGswRDmHXtcAXnPbViWRdwcKBJ2aXTrF0Kuktak5HRy8HptpUusljuhqtyvBBR2J9e-zOT_M2YhAkCSZcWyF2zFrUdQpKZwflabG7tT1n6ZhIIO_k=w96-h96-c-rw' }
 ];
 
 export default function LiveDonorReel({ onOpenDonation }) {
@@ -21,8 +21,12 @@ export default function LiveDonorReel({ onOpenDonation }) {
                 <img
                   src={d.img}
                   alt={d.name}
+                  width="48"
+                  height="48"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
-                  onError={(e) => { e.currentTarget.src = '/images/rightpath_logo.png'; }}
+                  onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
                 />
               ) : (
                 <span>{d.initials}</span>
@@ -98,6 +102,7 @@ export default function LiveDonorReel({ onOpenDonation }) {
           </div>
         </div>
       </div>
+      <div className="tricolor-accent-bar absolute bottom-0 left-0 right-0 z-20" aria-hidden="true" />
     </section>
   );
 }

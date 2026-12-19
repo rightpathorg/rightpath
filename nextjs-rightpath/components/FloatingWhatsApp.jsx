@@ -13,10 +13,13 @@ export default function FloatingWhatsApp() {
         {/* Founder DP Avatar with WhatsApp Badge & Online Indicator */}
         <div className="relative flex items-center justify-center flex-shrink-0">
           <img
-            src="/images/founder.png"
+            src="/images/founder_sm.jpg"
             alt="Ashish Kumar - Founder"
+            width="40"
+            height="40"
+            decoding="async"
             className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm"
-            onError={(e) => { e.currentTarget.src = '/images/rightpath_logo.png'; }}
+            onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
           />
           {/* Mini WhatsApp Badge on DP */}
           <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#128C7E] border border-white flex items-center justify-center text-white shadow-sm">

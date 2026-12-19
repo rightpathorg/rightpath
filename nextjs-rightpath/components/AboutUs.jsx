@@ -36,10 +36,14 @@ export default function AboutUs({ onOpenModal }) {
                 <div className="about-profile-ring w-36 h-36 sm:w-44 sm:h-44 rounded-3xl p-1.5 shadow-2xl about-float">
                   <div className="w-full h-full rounded-2xl overflow-hidden bg-[#102f24] border-2 border-white/20">
                     <img
-                      src="/images/founder.png"
+                      src="/images/founder_opt.jpg"
                       alt="Ashish Kumar - Founder & Chief Trustee"
+                      width="176"
+                      height="176"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e) => { e.currentTarget.src = '/images/rightpath_logo.png'; }}
+                      onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
                     />
                   </div>
                 </div>

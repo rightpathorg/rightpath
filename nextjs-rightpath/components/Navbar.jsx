@@ -70,10 +70,13 @@ export default function Navbar({ onOpenDonation, onOpenAboutUs }) {
           <a href="#" className="flex items-center gap-3 group focus:outline-none">
             <div className="nav-avatar-ring relative w-11 h-11 flex items-center justify-center">
               <img
-                src="/images/rightpath_logo.png"
+                src="/images/rightpath_logo_sm.jpg"
                 alt="RightPath Logo"
+                width="44"
+                height="44"
+                decoding="async"
                 className="w-full h-full object-cover rounded-full bg-white transition-transform duration-300 group-hover:scale-105"
-                onError={(e) => { e.currentTarget.src = '/images/rightpath_logo.png'; }}
+                onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
               />
               <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80"></span>
@@ -205,72 +208,7 @@ export default function Navbar({ onOpenDonation, onOpenAboutUs }) {
         <div>
           <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
             <div className="flex items-center gap-2">
-              <img src="/images/rightpath_logo.png" alt="RightPath Logo" className="w-8 h-8 rounded-full" />
-              <span className="font-bold text-primary text-base">RightPath NGO</span>
-            </div>
-            <button onClick={() => setMobileMenuOpen(false)} className="p-1 rounded-full text-text-muted hover:text-primary">
-              <span className="material-symbols-outlined text-xl">close</span>
-            </button>
-          </div>
-
-          <nav className="flex flex-col gap-2 pt-6">
-            <a
-              href="#hero-section"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg font-bold text-primary bg-surface-mint"
-            >
-              Home
-            </a>
-            <button
-              onClick={() => { setMobileMenuOpen(false); onOpenAboutUs?.(); }}
-              className="text-left w-full px-3 py-2 rounded-lg font-medium text-on-surface-variant hover:bg-surface-mint/60 flex items-center justify-between"
-            >
-              <span>About Us</span>
-              <span className="material-symbols-outlined text-sm text-primary">diversity_1</span>
-            </button>
-            <a href="#initiatives" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg font-medium text-on-surface-variant hover:bg-surface-mint/60">Our Initiatives</a>
-            <a href="#impact-metrics" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg font-medium text-on-surface-variant hover:bg-surface-mint/60">Verified Impact</a>
-            <a href="#stories" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg font-medium text-on-surface-variant hover:bg-surface-mint/60">Field Stories</a>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg font-medium text-on-surface-variant hover:bg-surface-mint/60">Contact Us</a>
-          </nav>
-        </div>
-
-        <div className="pt-6 border-t border-border-subtle space-y-3">
-          <button
-            onClick={() => { setMobileMenuOpen(false); onOpenDonation(1200); }}
-            className="w-full py-3 bg-primary text-white rounded-xl font-bold flex items-center justify-center gap-2"
-          >
-            <span className="material-symbols-outlined text-base">favorite</span>
-            <span>Donate Now (80G Proof)</span>
-          </button>
-          <a
-            href="https://wa.me/918377988556"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full py-2.5 bg-[#25D366]/20 text-[#1e7e34] rounded-xl font-bold text-xs flex items-center justify-center gap-2"
-          >
-            <span>Connect on WhatsApp</span>
-          </a>
-        </div>
-      </div>
-    </>
-  );
-}
-
-      {/* Mobile Drawer Backdrop */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-[90] bg-black/50 backdrop-blur-sm transition-opacity"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* Mobile Navigation Drawer */}
-      <div className={`fixed top-0 right-0 bottom-0 z-[95] w-72 bg-white shadow-2xl p-6 flex flex-col justify-between transform transition-transform duration-300 ease-in-out ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-        <div>
-          <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
-            <div className="flex items-center gap-2">
-              <img src="/images/rightpath_logo.png" alt="RightPath Logo" className="w-8 h-8 rounded-full" />
+              <img src="/images/rightpath_logo_sm.jpg" alt="RightPath Logo" width="32" height="32" loading="lazy" decoding="async" className="w-8 h-8 rounded-full" />
               <span className="font-bold text-primary text-base">RightPath NGO</span>
             </div>
             <button onClick={() => setMobileMenuOpen(false)} className="p-1 rounded-full text-text-muted hover:text-primary">

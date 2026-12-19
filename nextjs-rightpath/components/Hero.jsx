@@ -2,9 +2,9 @@
 import { useState, useEffect, useRef } from 'react';
 
 const headlines = [
-  { text: 'एक नई पहचान।', className: 'gradient-text-sprout' },
+  { text: 'एक नई पहचान।', className: 'gradient-text-tricolor' },
   { text: 'गुणवत्तापूर्ण शिक्षा।', className: 'gradient-text-gold' },
-  { text: 'सम्मान और स्वावलंबन।', className: 'gradient-text-sprout' },
+  { text: 'सम्मान और स्वावलंबन।', className: 'gradient-text-tricolor' },
   { text: 'The Right Path in Life.', className: 'gradient-text-gold' },
 ];
 
@@ -110,10 +110,10 @@ export default function Hero({ onOpenDonation }) {
   return (
     <section id="hero-section" className="w-full bg-gradient-to-b from-[#092218] via-[#0e2f22] to-[#0a2318] text-white py-14 lg:py-20 relative overflow-hidden">
       
-      {/* Ambient Botanical Glow Auras */}
-      <div className="absolute -top-28 -left-20 w-[42rem] h-[42rem] rounded-full bg-radial from-accent-sprout/25 via-[#10b981]/15 to-transparent blur-3xl pointer-events-none"></div>
-      <div className="absolute top-1/4 -right-24 w-[38rem] h-[38rem] rounded-full bg-radial from-[#80b98e]/25 via-[#005134]/30 to-transparent blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-20 left-1/3 w-[34rem] h-[34rem] rounded-full bg-radial from-amber-400/10 via-emerald-600/15 to-transparent blur-3xl pointer-events-none"></div>
+      {/* Ambient Tiranga Glow Auras (lightweight radial gradients) */}
+      <div className="hero-aura-drift absolute -top-28 -left-20 w-[42rem] h-[42rem] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(255,153,51,0.22) 0%, rgba(255,153,51,0.08) 45%, transparent 70%)' }}></div>
+      <div className="hero-aura-drift absolute top-1/4 -right-24 w-[38rem] h-[38rem] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(0,0,128,0.08) 45%, transparent 70%)' }}></div>
+      <div className="hero-aura-drift absolute -bottom-20 left-1/3 w-[34rem] h-[34rem] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(19,136,8,0.24) 0%, rgba(5,150,105,0.1) 45%, transparent 70%)' }}></div>
 
       <div className="max-w-[72rem] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -189,6 +189,7 @@ export default function Hero({ onOpenDonation }) {
             {/* Dynamic CTAs */}
             <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4">
               <button
+                id="heroDynamicDonateBtn"
                 onClick={() => onOpenDonation(selectedPill.amount)}
                 className="hero-shimmer-btn inline-flex items-center gap-2.5 bg-gradient-to-r from-accent-sprout via-[#c8efb9] to-accent-sprout hover:bg-white text-primary font-black text-sm sm:text-base px-7 py-3.5 rounded-2xl transition-all shadow-[0_6px_25px_rgba(183,217,167,0.35)] hover:shadow-[0_8px_35px_rgba(183,217,167,0.5)] transform hover:-translate-y-1"
               >
@@ -270,10 +271,16 @@ export default function Hero({ onOpenDonation }) {
                 >
                   <img
                     key={currentSpot.img}
-                    src={currentSpot.img}
+                    src={`${currentSpot.img}=w640-rw`}
+                    srcSet={`${currentSpot.img}=w420-rw 420w, ${currentSpot.img}=w640-rw 640w, ${currentSpot.img}=w800-rw 800w`}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 448px, 460px"
                     alt={currentSpot.title}
+                    width="600"
+                    height="750"
+                    fetchPriority="high"
+                    decoding="async"
                     className="hero-ken-burns w-full h-full object-cover transition-opacity duration-300"
-                    onError={(e) => { e.currentTarget.src = '/images/rightpath_logo.png'; }}
+                    onError={(e) => { e.currentTarget.src = '/images/rightpath_logo_sm.jpg'; }}
                   />
 
                   {/* Interactive Glare Sheen */}
@@ -332,6 +339,8 @@ export default function Hero({ onOpenDonation }) {
 
         </div>
       </div>
+      {/* Subtle Tiranga Bottom Accent Bar */}
+      <div className="tricolor-accent-bar absolute bottom-0 left-0 right-0 z-20" aria-hidden="true" />
     </section>
   );
 }
