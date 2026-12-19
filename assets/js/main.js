@@ -23,7 +23,8 @@ function initImageFallbacks() {
     img.addEventListener('error', function() {
       if (!this.getAttribute('data-failed')) {
         this.setAttribute('data-failed', 'true');
-        this.src = 'assets/images/rightpath_logo.png';
+        this.removeAttribute('srcset');
+        this.src = 'assets/images/rightpath_logo_sm.jpg';
       }
     });
   });
@@ -33,9 +34,12 @@ function initImageFallbacks() {
    1. Interactive Hope Particles Canvas (Dynamic Organic Motion)
    ========================================================================== */
 function initHopeParticles() {
+  // Skip live particle canvas on mobile devices to keep initial load & scrolling silky fast
+  if (window.innerWidth < 768) return;
   const canvas = document.getElementById('hero-particles-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   let width, height;
   let particles = [];
   let mouse = { x: -1000, y: -1000, radius: 120 };
@@ -124,8 +128,6 @@ function initHopeParticles() {
     }
   });
 
-  resize();
-
   let lastFrame = 0;
   const FRAME_INTERVAL_MS = 33; // ~30fps cap for smooth low-CPU rendering
 
@@ -198,7 +200,18 @@ function initHopeParticles() {
     animId = requestAnimationFrame(animate);
   }
 
-  animId = requestAnimationFrame(animate);
+  const startParticles = () => {
+    resize();
+    if (isVisible && !animId) {
+      animId = requestAnimationFrame(animate);
+    }
+  };
+
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(startParticles, { timeout: 600 });
+  } else {
+    setTimeout(startParticles, 250);
+  }
 }
 
 /* ==========================================================================
@@ -306,6 +319,10 @@ const heroSpotlights = [
   }
 ];
 
+function getOptimizedSpotlightUrl(baseUrl) {
+  return window.innerWidth < 640 ? `${baseUrl}=w420-rw` : `${baseUrl}=w640-rw`;
+}
+
 function initHeroVisualSwitcher() {
   const tabs = document.querySelectorAll('.hero-tab-btn');
   const imgEl = document.getElementById('heroSpotlightImage');
@@ -320,7 +337,7 @@ function initHeroVisualSwitcher() {
   let autoplayTimer;
   const AUTOPLAY_MS = 5500;
 
-  function switchSpotlight(index) {
+  function switchSpotlight(index, isInitial = false) {
     currentIndex = index;
     const data = heroSpotlights[index];
 
@@ -352,16 +369,20 @@ function initHeroVisualSwitcher() {
       }
     });
 
-    // Animate image fade and restart Ken-Burns zoom
-    imgEl.style.opacity = '0.25';
-    setTimeout(() => {
-      imgEl.src = data.img;
-      imgEl.style.opacity = '1';
-      imgEl.classList.remove('hero-ken-burns');
-      requestAnimationFrame(() => {
-        imgEl.classList.add('hero-ken-burns');
-      });
-    }, 180);
+    // Avoid dimming or re-fetching the hero LCP image on initial load
+    if (!isInitial) {
+      imgEl.style.opacity = '0.25';
+      setTimeout(() => {
+        imgEl.removeAttribute('srcset');
+        imgEl.removeAttribute('sizes');
+        imgEl.src = getOptimizedSpotlightUrl(data.img);
+        imgEl.style.opacity = '1';
+        imgEl.classList.remove('hero-ken-burns');
+        requestAnimationFrame(() => {
+          imgEl.classList.add('hero-ken-burns');
+        });
+      }, 180);
+    }
 
     if (titleEl) titleEl.innerText = data.title;
     if (descEl) descEl.innerText = data.desc;
@@ -387,8 +408,8 @@ function initHeroVisualSwitcher() {
     }, AUTOPLAY_MS);
   }
 
-  // Initial trigger to start first progress bar
-  switchSpotlight(0);
+  // Initial trigger to start first progress bar without refetching hero LCP image
+  switchSpotlight(0, true);
   startAutoplay();
 }
 
@@ -636,7 +657,7 @@ function initNavbarInteractions() {
     let currentActive = navTray.querySelector('.nav-pill-btn.active') || navButtons[0];
 
     function positionPill(targetBtn, show = true) {
-      if (!targetBtn) return;
+      if (!targetBtn || navTray.offsetParent === null) return;
       const trayRect = navTray.getBoundingClientRect();
       const btnRect = targetBtn.getBoundingClientRect();
 
