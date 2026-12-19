@@ -15,8 +15,8 @@ import FloatingWhatsApp from '../components/FloatingWhatsApp';
 
 const LIVE_DONORS_STORAGE_KEY = 'rightpath_live_donors';
 const MAX_DONORS = 30;
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://dmzvozhodrwnkzhozaxo.supabase.co';
+const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_AozZd9UnXpP3KpvL1XDDGQ_izvAUe7x';
 
 function readLocalDonors() {
   try {
@@ -61,7 +61,7 @@ export default function Home() {
       );
       if (!res.ok) return;
       const rows = await res.json();
-      if (Array.isArray(rows) && rows.length > 0) {
+      if (Array.isArray(rows)) {
         const mapped = rows.map((row) => ({
           id: row.id || row.created_at,
           name: row.donor_name || 'Kind Supporter',
@@ -84,7 +84,7 @@ export default function Home() {
       setLiveDonors(cached);
     }
     fetchSupabaseDonors();
-    const interval = setInterval(fetchSupabaseDonors, 30000);
+    const interval = setInterval(fetchSupabaseDonors, 10000);
     return () => clearInterval(interval);
   }, [fetchSupabaseDonors]);
 
