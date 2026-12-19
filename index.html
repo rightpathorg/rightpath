@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="utf-8">
@@ -26,8 +26,8 @@
   <!-- Preload Critical Logo, LCP Hero Image & Stylesheets -->
   <link rel="preload" href="assets/images/rightpath_logo_sm.jpg" as="image" fetchpriority="high">
   <link rel="preload" as="image" href="https://lh3.googleusercontent.com/aida-public/AB6AXuCnmUnBsy4LK2JxTMZ_btgjtCcMGSO_nLDFZDcJZzX0REVJG5I08M82PDpXL_wv3bxHhT_V4xbJOlCkIUxFM8_hDlhSV45IgP0fEFBqrD47vUo7DL0lNGjTnCQK1l_6ECCJMbEAm8JZXvCLHT5P5Fm5PDKjbvntrz90I8rlaZ9Gpejj5e2aeQPj_90n92eYeR68CSCxDOUP-vBbf5y503AYkiL3NShHPulQ0FuiLaM=w640-rw" imagesrcset="https://lh3.googleusercontent.com/aida-public/AB6AXuCnmUnBsy4LK2JxTMZ_btgjtCcMGSO_nLDFZDcJZzX0REVJG5I08M82PDpXL_wv3bxHhT_V4xbJOlCkIUxFM8_hDlhSV45IgP0fEFBqrD47vUo7DL0lNGjTnCQK1l_6ECCJMbEAm8JZXvCLHT5P5Fm5PDKjbvntrz90I8rlaZ9Gpejj5e2aeQPj_90n92eYeR68CSCxDOUP-vBbf5y503AYkiL3NShHPulQ0FuiLaM=w420-rw 420w, https://lh3.googleusercontent.com/aida-public/AB6AXuCnmUnBsy4LK2JxTMZ_btgjtCcMGSO_nLDFZDcJZzX0REVJG5I08M82PDpXL_wv3bxHhT_V4xbJOlCkIUxFM8_hDlhSV45IgP0fEFBqrD47vUo7DL0lNGjTnCQK1l_6ECCJMbEAm8JZXvCLHT5P5Fm5PDKjbvntrz90I8rlaZ9Gpejj5e2aeQPj_90n92eYeR68CSCxDOUP-vBbf5y503AYkiL3NShHPulQ0FuiLaM=w640-rw 640w, https://lh3.googleusercontent.com/aida-public/AB6AXuCnmUnBsy4LK2JxTMZ_btgjtCcMGSO_nLDFZDcJZzX0REVJG5I08M82PDpXL_wv3bxHhT_V4xbJOlCkIUxFM8_hDlhSV45IgP0fEFBqrD47vUo7DL0lNGjTnCQK1l_6ECCJMbEAm8JZXvCLHT5P5Fm5PDKjbvntrz90I8rlaZ9Gpejj5e2aeQPj_90n92eYeR68CSCxDOUP-vBbf5y503AYkiL3NShHPulQ0FuiLaM=w800-rw 800w" imagesizes="(max-width: 640px) 92vw, (max-width: 1024px) 448px, 460px" fetchpriority="high">
-  <link rel="preload" href="assets/css/tailwind.min.css?v=3.3" as="style">
-  <link rel="preload" href="assets/css/styles.css?v=3.3" as="style">
+  <link rel="preload" href="assets/css/tailwind.min.css?v=3.4" as="style">
+  <link rel="preload" href="assets/css/styles.css?v=3.4" as="style">
 
   <!-- Google Fonts & Subsetted Material Symbols (Non-blocking, 98% smaller icon font) -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -38,10 +38,10 @@
   </noscript>
 
   <!-- Pre-compiled & Minified Tailwind CSS (Zero runtime JIT overhead) -->
-  <link rel="stylesheet" href="assets/css/tailwind.min.css?v=3.3">
+  <link rel="stylesheet" href="assets/css/tailwind.min.css?v=3.4">
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=3.3">
+  <link rel="stylesheet" href="assets/css/styles.css?v=3.4">
 </head>
 
 <body class="bg-surface font-sans text-on-surface antialiased selection:bg-accent-sprout selection:text-primary relative min-h-screen">
@@ -391,6 +391,8 @@
           </div>
         </div>
       </div>
+      <!-- Subtle Tiranga Bottom Accent Bar -->
+      <div class="tricolor-accent-bar absolute bottom-0 left-0 right-0 z-20" aria-hidden="true"></div>
     </section>
 
 
@@ -402,10 +404,10 @@
       <!-- Interactive Hope Particles Canvas (Constellation Network) -->
       <canvas id="hero-particles-canvas"></canvas>
 
-      <!-- Ambient Botanical Glow Auras -->
-      <div class="hero-aura-drift absolute -top-28 -left-20 w-[42rem] h-[42rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(183,217,167,0.18) 0%, rgba(16,185,129,0.08) 45%, transparent 70%);"></div>
-      <div class="hero-aura-drift absolute top-1/4 -right-24 w-[38rem] h-[38rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(128,185,142,0.18) 0%, rgba(0,81,52,0.15) 45%, transparent 70%); animation-delay: -5s;"></div>
-      <div class="hero-aura-drift absolute -bottom-20 left-1/3 w-[34rem] h-[34rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(251,191,36,0.08) 0%, rgba(5,150,105,0.1) 45%, transparent 70%); animation-delay: -9s;"></div>
+      <!-- Ambient Tiranga (Saffron, White & Green) Glow Auras -->
+      <div class="hero-aura-drift absolute -top-28 -left-20 w-[42rem] h-[42rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(255,153,51,0.22) 0%, rgba(255,153,51,0.08) 45%, transparent 70%);"></div>
+      <div class="hero-aura-drift absolute top-1/4 -right-24 w-[38rem] h-[38rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(0,0,128,0.08) 45%, transparent 70%); animation-delay: -5s;"></div>
+      <div class="hero-aura-drift absolute -bottom-20 left-1/3 w-[34rem] h-[34rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(19,136,8,0.24) 0%, rgba(5,150,105,0.1) 45%, transparent 70%); animation-delay: -9s;"></div>
 
       <!-- Floating Animated SVG Leaves -->
       <div class="absolute top-16 left-[6%] text-accent-sprout opacity-25 animate-float-slow pointer-events-none hidden md:block">
@@ -441,9 +443,9 @@
             <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.18] text-white">
               हर ज़िंदगी को मिले <br class="hidden sm:inline">
               <span class="text-rotator inline-block">
-                <span class="rotator-item active gradient-text-sprout">एक नई पहचान।</span>
+                <span class="rotator-item active gradient-text-tricolor">एक नई पहचान।</span>
                 <span class="rotator-item gradient-text-gold">गुणवत्तापूर्ण शिक्षा।</span>
-                <span class="rotator-item gradient-text-sprout">सम्मान और स्वावलंबन।</span>
+                <span class="rotator-item gradient-text-tricolor">सम्मान और स्वावलंबन।</span>
                 <span class="rotator-item gradient-text-gold">The Right Path in Life.</span>
               </span>
             </h1>
@@ -593,6 +595,8 @@
 
         </div>
       </div>
+      <!-- Subtle Tiranga Bottom Accent Bar -->
+      <div class="tricolor-accent-bar absolute bottom-0 left-0 right-0 z-20" aria-hidden="true"></div>
     </section>
 
 
@@ -1145,7 +1149,8 @@
   <!-- =========================================================================
        FOOTER (Complete Institutional Disclosure & Socials)
        ========================================================================= -->
-  <footer class="w-full bg-[#0d261c] text-white border-t border-white/10">
+  <footer class="w-full bg-[#0d261c] text-white relative">
+    <div class="tricolor-accent-bar" aria-hidden="true"></div>
     <div class="max-w-[72rem] mx-auto px-4 sm:px-6 md:px-8 py-14">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-12">
         

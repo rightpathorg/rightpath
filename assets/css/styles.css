@@ -14,8 +14,12 @@
   --tertiary: #006c3f;
   --accent-sprout: #b7d9a7;
   --accent-sage: #80b98e;
-  --surface: #ecfef1;
-  --surface-pale: #f6f8f5;
+  --tricolor-saffron: #ff9933;
+  --tricolor-white: #ffffff;
+  --tricolor-green: #138808;
+  --tricolor-navy: #000080;
+  --surface: #f7faf7;
+  --surface-pale: #f8faf8;
   --surface-mint: #eaf4eb;
   --border-subtle: #e6eee8;
   --text-primary: #101f17;
@@ -29,13 +33,25 @@
 /* Header Island Capsule */
 .navbar-island {
   position: relative;
-  background: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(90deg, rgba(255, 248, 240, 0.92) 0%, rgba(255, 255, 255, 0.94) 50%, rgba(241, 250, 242, 0.92) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 12px 35px -5px rgba(0, 81, 52, 0.1), 0 0 25px rgba(183, 217, 167, 0.15);
+  box-shadow: 0 12px 35px -5px rgba(0, 81, 52, 0.1), 0 0 25px rgba(255, 153, 51, 0.08);
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease, box-shadow 0.35s ease;
   overflow: hidden;
+}
+
+.navbar-island::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ff9933 0%, #ff9933 32%, #ffffff 50%, #138808 68%, #138808 100%);
+  z-index: 25;
+  pointer-events: none;
 }
 
 /* Scrolled state: slightly more compact and elevated */
@@ -50,8 +66,8 @@ header.is-scrolled .navbar-island {
   position: absolute;
   bottom: 0;
   left: 0;
-  height: 2.5px;
-  background: linear-gradient(90deg, #10b981 0%, #b7d9a7 50%, #f59e0b 100%);
+  height: 3px;
+  background: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #138808 100%);
   border-radius: 9999px;
   width: 0%;
   transition: width 0.12s ease-out;
@@ -63,10 +79,10 @@ header.is-scrolled .navbar-island {
   position: relative;
   padding: 2.5px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #10b981, #b7d9a7, #f59e0b, #005134, #10b981);
+  background: linear-gradient(135deg, #ff9933 0%, #ffffff 35%, #138808 70%, #000080 100%);
   background-size: 300% 300%;
   animation: navRingRotate 5s linear infinite;
-  box-shadow: 0 0 14px rgba(183, 217, 167, 0.5);
+  box-shadow: 0 0 14px rgba(255, 153, 51, 0.3);
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -158,12 +174,54 @@ header.is-scrolled .navbar-island {
   75% { transform: rotate(14deg) scale(1.15); }
 }
 
+#hero-section {
+  background: linear-gradient(150deg, #22160c 0%, #0e2130 46%, #0a2d18 100%) !important;
+}
+
+#initiatives {
+  background: linear-gradient(170deg, #fffaf4 0%, #ffffff 50%, #f2faf3 100%) !important;
+}
+
+#stories {
+  background: linear-gradient(135deg, #1b1510 0%, #0c2233 50%, #0c311b 100%) !important;
+}
+
+.initiative-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.initiative-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #138808 100%);
+  opacity: 0.75;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.initiative-card:hover {
+  border-color: rgba(255, 153, 51, 0.45);
+  box-shadow: 0 12px 28px -8px rgba(255, 153, 51, 0.16), 0 8px 20px -10px rgba(19, 136, 8, 0.22);
+}
+
+#heroDynamicDonateBtn {
+  background: linear-gradient(135deg, #ffb366 0%, #fff6ec 48%, #a7e6a3 100%) !important;
+  color: #0b2419 !important;
+  box-shadow: 0 8px 28px rgba(255, 153, 51, 0.28), 0 4px 18px rgba(19, 136, 8, 0.28) !important;
+}
+
 /* Supercharged Donate Now Pill Button */
 .nav-donate-btn {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #005134 0%, #155a3d 50%, #005134 100%);
-  box-shadow: 0 4px 20px rgba(0, 81, 52, 0.3), 0 0 15px rgba(183, 217, 167, 0.25);
+  background: linear-gradient(135deg, #c95f00 0%, #0d2e5c 50%, #138808 100%);
+  box-shadow: 0 4px 18px rgba(19, 136, 8, 0.26), 0 0 14px rgba(255, 153, 51, 0.22);
   transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -305,7 +363,7 @@ header.is-scrolled .navbar-island {
 }
 
 .about-profile-ring {
-  background: linear-gradient(135deg, #005134, #b7d9a7, #80b98e, #f59e0b, #005134);
+  background: linear-gradient(135deg, #ff9933 0%, #ffffff 34%, #138808 68%, #000080 88%, #ff9933 100%);
   background-size: 300% 300%;
   animation: profileRingRotate 6s ease infinite;
 }
@@ -342,7 +400,9 @@ html {
 
 body {
   color: var(--text-primary);
-  background-color: var(--surface);
+  background:
+    linear-gradient(160deg, rgba(255, 153, 51, 0.065) 0%, rgba(255, 255, 255, 0.92) 48%, rgba(19, 136, 8, 0.075) 100%),
+    var(--surface);
   overflow-x: hidden;
 }
 
@@ -560,8 +620,16 @@ body {
   display: inline-flex;
 }
 
+.gradient-text-tricolor {
+  background: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #4ade80 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShimmer 5s linear infinite;
+}
+
 .gradient-text-sprout {
-  background: linear-gradient(135deg, #b7d9a7 0%, #ffffff 30%, #89ecae 65%, #b7d9a7 100%);
+  background: linear-gradient(135deg, #ffbe76 0%, #ffffff 42%, #89ecae 85%, #4ade80 100%);
   background-size: 250% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -569,7 +637,7 @@ body {
 }
 
 .gradient-text-gold {
-  background: linear-gradient(135deg, #fcd34d 0%, #ffffff 30%, #f59e0b 65%, #fcd34d 100%);
+  background: linear-gradient(135deg, #ff9933 0%, #ffffff 48%, #4ade80 100%);
   background-size: 250% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -671,8 +739,8 @@ body {
   width: 550px;
   height: 550px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(183, 217, 167, 0.35) 0%, rgba(0, 81, 52, 0.16) 45%, transparent 72%);
-  opacity: 0.4;
+  background: radial-gradient(circle, rgba(255, 153, 51, 0.28) 0%, rgba(255, 153, 51, 0.1) 45%, transparent 72%);
+  opacity: 0.45;
   will-change: transform, opacity;
   animation: pulseOrb 8s ease-in-out infinite alternate;
 }
@@ -684,8 +752,8 @@ body {
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(128, 185, 142, 0.3) 0%, rgba(23, 107, 72, 0.12) 48%, transparent 74%);
-  opacity: 0.35;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(0, 0, 128, 0.06) 48%, transparent 74%);
+  opacity: 0.45;
   will-change: transform;
   animation: floatOrb 14s ease-in-out infinite alternate;
 }
@@ -697,10 +765,17 @@ body {
   width: 450px;
   height: 450px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(183, 217, 167, 0.14) 45%, transparent 72%);
-  opacity: 0.3;
+  background: radial-gradient(circle, rgba(19, 136, 8, 0.24) 0%, rgba(0, 81, 52, 0.12) 45%, transparent 72%);
+  opacity: 0.4;
   will-change: transform;
   animation: floatOrb 18s ease-in-out infinite alternate-reverse;
+}
+
+/* Tricolor thin divider ribbon */
+.tricolor-accent-bar {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #ff9933 0%, #ff9933 33%, #ffffff 50%, #138808 67%, #138808 100%);
 }
 
 /* Defer off-screen section layout & paint for faster initial render */
@@ -777,18 +852,18 @@ footer {
 .donation-glow-wrapper {
   position: relative;
   border-radius: 1.75rem;
-  padding: 2px;
-  background: linear-gradient(135deg, #10b981, #b7d9a7, #f59e0b, #005134, #10b981);
+  padding: 2.5px;
+  background: linear-gradient(135deg, #ff9933 0%, #ffffff 34%, #138808 68%, #000080 88%, #ff9933 100%);
   background-size: 300% 300%;
   animation: gradientBorderRotate 8s ease infinite;
-  box-shadow: 0 10px 40px -10px rgba(0, 81, 52, 0.25), 0 0 35px rgba(183, 217, 167, 0.3);
+  box-shadow: 0 10px 40px -10px rgba(0, 81, 52, 0.25), 0 0 32px rgba(255, 153, 51, 0.16);
 }
 
 .donation-ambient-halo {
   position: absolute;
   inset: -20px;
   border-radius: 2.5rem;
-  background: radial-gradient(circle, rgba(183, 217, 167, 0.3) 0%, rgba(16, 185, 129, 0.12) 45%, transparent 72%);
+  background: radial-gradient(circle at 25% 25%, rgba(255, 153, 51, 0.2) 0%, rgba(255, 255, 255, 0.18) 38%, rgba(19, 136, 8, 0.18) 65%, transparent 80%);
   pointer-events: none;
   will-change: transform, opacity;
   animation: donationHaloPulse 6s ease-in-out infinite;
@@ -804,10 +879,10 @@ footer {
   position: relative;
   border-radius: 1.5rem;
   padding: 2.5px;
-  background: linear-gradient(135deg, #a4f3c7 0%, #10b981 25%, #f59e0b 50%, #25D366 75%, #a4f3c7 100%);
+  background: linear-gradient(135deg, #ff9933 0%, #ffffff 34%, #138808 68%, #000080 86%, #ff9933 100%);
   background-size: 300% 300%;
   animation: heroBorderFlow 6s ease infinite;
-  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5), 0 0 35px rgba(164, 243, 199, 0.25);
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5), 0 0 35px rgba(255, 153, 51, 0.18);
 }
 
 @keyframes heroBorderFlow {
@@ -821,7 +896,7 @@ footer {
   position: absolute;
   inset: -25px;
   border-radius: 2rem;
-  background: radial-gradient(circle, rgba(164, 243, 199, 0.25) 0%, rgba(16, 185, 129, 0.12) 42%, transparent 72%);
+  background: radial-gradient(circle at 20% 20%, rgba(255, 153, 51, 0.22) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(19, 136, 8, 0.2) 68%, transparent 82%);
   pointer-events: none;
   will-change: transform, opacity;
   animation: cardAuraPulse 5s ease-in-out infinite;
@@ -924,9 +999,9 @@ footer {
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #a4f3c7, transparent);
-  opacity: 0.6;
+  height: 2.5px;
+  background: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #138808 100%);
+  opacity: 0.85;
 }
 
 .hero-stat-card:hover {
@@ -971,7 +1046,7 @@ footer {
    ========================================================================== */
 @media (max-width: 768px) {
   .navbar-island {
-    background: rgba(255, 255, 255, 0.96);
+    background: linear-gradient(90deg, rgba(255, 249, 242, 0.97) 0%, rgba(255, 255, 255, 0.97) 50%, rgba(242, 250, 243, 0.97) 100%);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -1000,6 +1075,7 @@ footer {
   .hero-card-glow-wrap,
   .donation-ambient-halo,
   .donation-glow-wrapper,
+  .gradient-text-tricolor,
   .gradient-text-sprout,
   .gradient-text-gold,
   .about-glow,
