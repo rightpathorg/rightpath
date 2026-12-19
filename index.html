@@ -994,16 +994,10 @@
                 </div>
               </div>
 
-              <!-- Custom Amount & PAN -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-on-surface mb-1">Custom Amount (₹)</label>
-                  <input id="customAmountInput" type="number" min="100" placeholder="Other amount" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-on-surface mb-1">PAN Number (for 80G Receipt)</label>
-                  <input type="text" placeholder="ABCDE1234F" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm uppercase text-on-surface focus:outline-none focus:border-primary">
-                </div>
+              <!-- Custom Amount -->
+              <div>
+                <label class="block text-xs font-bold text-on-surface mb-1">Custom Amount (₹)</label>
+                <input id="customAmountInput" type="number" min="100" placeholder="Other amount" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
               </div>
 
               <!-- Trust Notice -->
@@ -1320,16 +1314,8 @@
             <input type="text" id="modalDonorName" required placeholder="e.g. Ananya Sen" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
           </div>
           <div>
-            <label class="block text-xs font-bold text-on-surface mb-1">Email Address *</label>
-            <input type="email" id="modalDonorEmail" required placeholder="ananya@example.com" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-on-surface mb-1">WhatsApp / Phone Number</label>
-            <input type="tel" id="modalDonorPhone" placeholder="+91 98765 43210" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-on-surface mb-1">PAN (For 80G Tax Receipt)</label>
-            <input type="text" id="modalDonorPan" placeholder="ABCDE1234F" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface uppercase focus:outline-none focus:border-primary">
+            <label class="block text-xs font-bold text-on-surface mb-1">Email Address (Optional)</label>
+            <input type="email" id="modalDonorEmail" placeholder="ananya@example.com" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
           </div>
         </div>
 

@@ -95,30 +95,20 @@ export default function VolunteerSection({ onOpenDonation }) {
                     </div>
                   </div>
 
-                  {/* Custom Amount & PAN */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-on-surface mb-1">Custom Amount (₹)</label>
-                      <input
-                        type="number"
-                        min="100"
-                        placeholder="Other amount"
-                        value={customAmount}
-                        onChange={(e) => {
-                          setCustomAmount(e.target.value);
-                          if (e.target.value) setAmount(Number(e.target.value));
-                        }}
-                        className="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary font-medium"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-on-surface mb-1">PAN Number (for 80G Receipt)</label>
-                      <input
-                        type="text"
-                        placeholder="ABCDE1234F"
-                        className="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm uppercase text-on-surface focus:outline-none focus:border-primary font-medium"
-                      />
-                    </div>
+                  {/* Custom Amount */}
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface mb-1">Custom Amount (₹)</label>
+                    <input
+                      type="number"
+                      min="100"
+                      placeholder="Other amount"
+                      value={customAmount}
+                      onChange={(e) => {
+                        setCustomAmount(e.target.value);
+                        if (e.target.value) setAmount(Number(e.target.value));
+                      }}
+                      className="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary font-medium"
+                    />
                   </div>
 
                   {/* Trust Notice */}

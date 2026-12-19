@@ -163,16 +163,8 @@ export default function DonationModal({ isOpen, onClose, defaultAmount = 1200, d
                   <input type="text" required placeholder="e.g. Ananya Sen" className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-on-surface mb-0.5">Email Address *</label>
-                  <input type="email" required placeholder="ananya@example.com" className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-on-surface mb-0.5">WhatsApp / Phone</label>
-                  <input type="tel" placeholder="+91 98765 43210" className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-on-surface mb-0.5">PAN (For 80G Tax Receipt)</label>
-                  <input type="text" placeholder="ABCDE1234F" className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface uppercase focus:outline-none focus:border-primary" />
+                  <label className="block text-xs font-bold text-on-surface mb-0.5">Email Address (Optional)</label>
+                  <input type="email" placeholder="ananya@example.com" className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary" />
                 </div>
               </div>
 
