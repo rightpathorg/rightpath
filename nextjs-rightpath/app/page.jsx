@@ -15,15 +15,26 @@ import FloatingWhatsApp from '../components/FloatingWhatsApp';
 
 const LIVE_DONORS_STORAGE_KEY = 'rightpath_live_donors';
 const MAX_DONORS = 30;
+const DONOR_DISPLAY_DAYS = 15;
+const DONOR_DISPLAY_MS = DONOR_DISPLAY_DAYS * 24 * 60 * 60 * 1000;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://dmzvozhodrwnkzhozaxo.supabase.co';
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_AozZd9UnXpP3KpvL1XDDGQ_izvAUe7x';
+
+function filterRecentDonors(list) {
+  if (!Array.isArray(list)) return [];
+  const cutoff = Date.now() - DONOR_DISPLAY_MS;
+  return list.filter((item) => {
+    const ts = item && item.created_at ? new Date(item.created_at).getTime() : NaN;
+    return Number.isFinite(ts) && ts >= cutoff;
+  });
+}
 
 function readLocalDonors() {
   try {
     const raw = window.localStorage.getItem(LIVE_DONORS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return filterRecentDonors(parsed);
   } catch {
     return [];
   }
@@ -31,7 +42,8 @@ function readLocalDonors() {
 
 function saveLocalDonors(list) {
   try {
-    window.localStorage.setItem(LIVE_DONORS_STORAGE_KEY, JSON.stringify(list.slice(0, MAX_DONORS)));
+    const recent = filterRecentDonors(list).slice(0, MAX_DONORS);
+    window.localStorage.setItem(LIVE_DONORS_STORAGE_KEY, JSON.stringify(recent));
   } catch {
     // ignore storage quota errors
   }
@@ -48,10 +60,18 @@ export default function Home() {
   const [aboutUsModalOpen, setAboutUsModalOpen] = useState(false);
 
   const fetchSupabaseDonors = useCallback(async () => {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || SUPABASE_URL.includes('YOUR_PROJECT_ID')) return;
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || SUPABASE_URL.includes('YOUR_PROJECT_ID')) {
+      setLiveDonors((prev) => {
+        const recent = filterRecentDonors(prev);
+        if (recent.length !== prev.length) saveLocalDonors(recent);
+        return recent;
+      });
+      return;
+    }
     try {
+      const cutoffIso = new Date(Date.now() - DONOR_DISPLAY_MS).toISOString();
       const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/donations?select=id,donor_name,donor_photo,amount,cause,created_at&order=created_at.desc&limit=${MAX_DONORS}`,
+        `${SUPABASE_URL}/rest/v1/donations?select=id,donor_name,donor_photo,amount,cause,created_at&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=${MAX_DONORS}`,
         {
           headers: {
             apikey: SUPABASE_ANON_KEY,
@@ -62,19 +82,26 @@ export default function Home() {
       if (!res.ok) return;
       const rows = await res.json();
       if (Array.isArray(rows)) {
-        const mapped = rows.map((row) => ({
-          id: row.id || row.created_at,
-          name: row.donor_name || 'Kind Supporter',
-          photo: row.donor_photo || null,
-          amount: Number(row.amount) || 0,
-          cause: row.cause || 'General',
-          created_at: row.created_at,
-        }));
+        const mapped = filterRecentDonors(
+          rows.map((row) => ({
+            id: row.id || row.created_at,
+            name: row.donor_name || 'Kind Supporter',
+            photo: row.donor_photo || null,
+            amount: Number(row.amount) || 0,
+            cause: row.cause || 'General',
+            created_at: row.created_at,
+          }))
+        );
         setLiveDonors(mapped);
         saveLocalDonors(mapped);
       }
     } catch {
-      // Silently stay on local live donor list when Supabase is offline/unconfigured
+      // Silently prune expired local items if Supabase is temporarily unreachable
+      setLiveDonors((prev) => {
+        const recent = filterRecentDonors(prev);
+        if (recent.length !== prev.length) saveLocalDonors(recent);
+        return recent;
+      });
     }
   }, []);
 
@@ -98,9 +125,9 @@ export default function Home() {
       created_at: donation.created_at || new Date().toISOString(),
     };
 
-    // Instantly update the Live Donor Reel UI
+    // Instantly update the Live Donor Reel UI (keeping only last 15 days)
     setLiveDonors((prev) => {
-      const updated = [newEntry, ...prev].slice(0, MAX_DONORS);
+      const updated = filterRecentDonors([newEntry, ...prev]).slice(0, MAX_DONORS);
       saveLocalDonors(updated);
       return updated;
     });

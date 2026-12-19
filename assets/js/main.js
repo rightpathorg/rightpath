@@ -35,7 +35,18 @@ function initImageFallbacks() {
    0. Dynamic Live Donor Reel (Updates Instantly on Every Donation)
    ========================================================================== */
 const LIVE_DONORS_KEY = 'rightpath_live_donors';
+const DONOR_DISPLAY_DAYS = 15;
+const DONOR_DISPLAY_MS = DONOR_DISPLAY_DAYS * 24 * 60 * 60 * 1000;
 let modalDonorPhotoData = '';
+
+function filterRecentDonors(list) {
+  if (!Array.isArray(list)) return [];
+  const cutoff = Date.now() - DONOR_DISPLAY_MS;
+  return list.filter((item) => {
+    const ts = item && item.created_at ? new Date(item.created_at).getTime() : NaN;
+    return Number.isFinite(ts) && ts >= cutoff;
+  });
+}
 
 function compressDonorPhoto(file) {
   return new Promise((resolve, reject) => {
@@ -65,7 +76,11 @@ function readLiveDonors() {
   try {
     const raw = localStorage.getItem(LIVE_DONORS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    const recent = filterRecentDonors(parsed);
+    if (Array.isArray(parsed) && recent.length !== parsed.length) {
+      localStorage.setItem(LIVE_DONORS_KEY, JSON.stringify(recent));
+    }
+    return recent;
   } catch {
     return [];
   }
@@ -88,8 +103,8 @@ function renderLiveDonorReel(donors) {
 
   if (countText) {
     countText.innerHTML = donors.length > 0
-      ? `<strong class="text-primary font-bold">${donors.length} Live</strong> ${donors.length === 1 ? 'Supporter' : 'Supporters'}`
-      : '<span>Updates live on every donation</span>';
+      ? `<strong class="text-primary font-bold">${donors.length} Live</strong> ${donors.length === 1 ? 'Supporter' : 'Supporters'} • Last 15 days`
+      : '<span>Rolling 15-day live donor reel</span>';
   }
 
   if (!donors.length) {

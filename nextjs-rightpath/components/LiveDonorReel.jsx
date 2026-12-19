@@ -83,10 +83,10 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
               {donors.length > 0 ? (
                 <>
                   <strong className="text-primary font-bold">{donors.length} Live</strong>{' '}
-                  {donors.length === 1 ? 'Supporter' : 'Supporters'}
+                  {donors.length === 1 ? 'Supporter' : 'Supporters'} • Last 15 days
                 </>
               ) : (
-                <span>Updates live on every donation</span>
+                <span>Rolling 15-day live donor reel</span>
               )}
             </p>
             <button onClick={() => onOpenDonation(1200)} className="text-xs text-primary hover:underline font-bold inline-flex items-center gap-0.5">
