@@ -43,10 +43,10 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
       </div>
 
       <div className="max-w-[72rem] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="max-w-2xl mx-auto">
           
-          {/* Left: In-Page Fast Giving Engine with Glowing Gradient Border */}
-          <div className="lg:col-span-7 relative">
+          {/* Centered In-Page Fast Giving Engine with Glowing Gradient Border */}
+          <div className="relative">
             <div className="donation-ambient-halo" aria-hidden="true" />
             <div className="donation-glow-wrapper">
               <div className="bg-white p-6 sm:p-8 rounded-[1.65rem]">
@@ -164,51 +164,6 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
                     </div>
                   )}
                 </form>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Direct Impact Assurance & Transparency */}
-          <div className="lg:col-span-5 space-y-5">
-            <div className="dynamic-spotlight-card bg-surface-pale p-6 sm:p-8 rounded-3xl border border-border-subtle relative overflow-hidden shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white flex items-center justify-center mb-4 shadow-md">
-                <span className="material-symbols-outlined text-2xl">verified_user</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-on-surface mb-2">
-                Direct Impact Guarantee (हमारा संकल्प)
-              </h3>
-              <p className="text-xs sm:text-sm text-on-surface-variant mb-4 leading-relaxed">
-                Every rupee you contribute is deployed directly to classroom supplies, daily hot nutrition, and vital health services for street children.
-              </p>
-              <ul className="space-y-2.5 mb-6 text-xs sm:text-sm text-on-surface">
-                <li className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-base">check_circle</span>
-                  <span>Instant 80G Tax Exemption Certificate</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-base">check_circle</span>
-                  <span>Quarterly Audited Financial Reports Published Online</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-base">check_circle</span>
-                  <span>Direct Beneficiary Ground Progress Tracking</span>
-                </li>
-              </ul>
-              <button
-                type="button"
-                onClick={() => onOpenDonation(1200)}
-                className="dynamic-light-btn inline-flex items-center gap-2 bg-primary hover:bg-[#153f30] text-white font-bold text-sm px-6 py-3 rounded-xl transition-all shadow-md hover:shadow-primary/20"
-              >
-                <span>Sponsor a Child Now (सहयोग करें)</span>
-                <span className="material-symbols-outlined text-sm">favorite</span>
-              </button>
-            </div>
-
-            <div className="p-4 bg-surface-mint border border-primary/20 rounded-2xl flex items-start gap-3 shadow-sm">
-              <span className="material-symbols-outlined text-primary text-xl mt-0.5">policy</span>
-              <div>
-                <p className="text-xs font-bold text-primary">100% Financial Accountability</p>
-                <p className="text-[11px] text-on-surface-variant leading-relaxed">Registered Indian Non-Profit Trust. All accounts audited annually by independent chartered accountants.</p>
               </div>
             </div>
           </div>
