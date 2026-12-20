@@ -180,19 +180,8 @@ function renderLiveDonorReel(donors, isNewEntry = false) {
     `;
   }).join('');
 
-  if (donors.length >= 4) {
-    container.classList.add('donor-reel-fade');
-    const html = buildItems(isNewEntry);
-    container.innerHTML = `
-      <div class="marquee-track flex items-center py-2">
-        <div class="flex items-center gap-5 pr-5 flex-shrink-0">${html}</div>
-        <div aria-hidden="true" class="flex items-center gap-5 pr-5 flex-shrink-0">${html}</div>
-      </div>
-    `;
-  } else {
-    container.classList.remove('donor-reel-fade');
-    container.innerHTML = `<div class="flex items-center gap-5 overflow-x-auto py-2 px-1">${buildItems(isNewEntry)}</div>`;
-  }
+  container.classList.toggle('donor-reel-fade', donors.length >= 5);
+  container.innerHTML = `<div class="donor-single-row flex items-center gap-5 overflow-x-auto py-2 px-1">${buildItems(isNewEntry)}</div>`;
 }
 
 function addLiveDonor(entry) {

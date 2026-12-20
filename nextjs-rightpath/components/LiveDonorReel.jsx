@@ -35,7 +35,7 @@ function getShortCause(cause = 'General') {
 }
 
 export default function LiveDonorReel({ donors = [], onOpenDonation }) {
-  const shouldScroll = donors.length >= 4;
+  const showEdgeFade = donors.length >= 5;
 
   const renderDonorItems = (keyPrefix) => (
     <div className="flex items-center gap-5 pr-5 flex-shrink-0 py-2">
@@ -139,7 +139,7 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
         </div>
 
         {/* Dynamic Live Donors */}
-        <div className={`marquee-container relative flex-1 min-w-0 overflow-hidden${shouldScroll ? ' donor-reel-fade' : ''}`}>
+        <div className={`marquee-container relative flex-1 min-w-0 overflow-hidden${showEdgeFade ? ' donor-reel-fade' : ''}`}>
           {donors.length === 0 ? (
             <button
               type="button"
@@ -151,13 +151,8 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
                 <strong className="text-primary font-bold">Be the first supporter today!</strong> Donate karke apna naam yahan live dekhein.
               </span>
             </button>
-          ) : shouldScroll ? (
-            <div className="marquee-track flex items-center">
-              {renderDonorItems('pack1')}
-              {renderDonorItems('pack2')}
-            </div>
           ) : (
-            <div className="flex items-center overflow-x-auto pb-1">
+            <div className="donor-single-row flex items-center overflow-x-auto px-1">
               {renderDonorItems('live')}
             </div>
           )}

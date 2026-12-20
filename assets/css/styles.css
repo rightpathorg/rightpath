@@ -1069,6 +1069,16 @@ footer {
   mask-image: linear-gradient(to right, transparent 0%, black 16px, black calc(100% - 16px), transparent 100%);
 }
 
+.donor-single-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+
+.donor-single-row::-webkit-scrollbar {
+  display: none;
+}
+
 .donor-reel-card {
   position: relative;
   animation: donorCardFloat 3.6s ease-in-out infinite;
