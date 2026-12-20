@@ -130,17 +130,17 @@ function renderLiveDonorReel(donors, isNewEntry = false) {
     const delayStyle = `style="animation-delay: ${(idx * 0.35).toFixed(2)}s;"`;
     const ringDelayStyle = `style="animation-delay: ${(idx * 0.4).toFixed(2)}s;"`;
     const avatarInner = d.photo
-      ? `<img src="${d.photo}" alt="${escapeDonorText(d.name)}" width="48" height="48" class="w-full h-full object-cover">`
+      ? `<img src="${d.photo}" alt="${escapeDonorText(d.name)}" width="48" height="48" class="block w-full h-full object-cover">`
       : `<span>${escapeDonorText(initials)}</span>`;
     return `
       <div class="${cardClasses}" ${delayStyle}>
-        <div class="donor-avatar-ring relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm" ${ringDelayStyle}>
-          <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs">
+        <div class="donor-avatar-ring relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm flex-shrink-0" ${ringDelayStyle}>
+          <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs flex-shrink-0">
             ${avatarInner}
           </div>
-          <span class="donor-amount-badge absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">₹${Number(d.amount || 0).toLocaleString('en-IN')}</span>
+          <span class="donor-amount-badge absolute -bottom-1 bg-primary text-white font-bold text-[9px] leading-none px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">₹${Number(d.amount || 0).toLocaleString('en-IN')}</span>
         </div>
-        <span class="text-[11px] font-bold text-on-surface mt-1.5 max-w-[76px] truncate">${escapeDonorText(shortName)}</span>
+        <span class="text-[11px] font-bold text-on-surface mt-3 max-w-[76px] truncate">${escapeDonorText(shortName)}</span>
         <span class="text-[9px] text-text-muted max-w-[76px] truncate">${escapeDonorText(shortCause)}</span>
       </div>
     `;
@@ -150,14 +150,14 @@ function renderLiveDonorReel(donors, isNewEntry = false) {
     container.classList.add('donor-reel-fade');
     const html = buildItems(isNewEntry);
     container.innerHTML = `
-      <div class="marquee-track flex items-center py-1">
+      <div class="marquee-track flex items-center py-2">
         <div class="flex items-center gap-5 pr-5 flex-shrink-0">${html}</div>
         <div aria-hidden="true" class="flex items-center gap-5 pr-5 flex-shrink-0">${html}</div>
       </div>
     `;
   } else {
     container.classList.remove('donor-reel-fade');
-    container.innerHTML = `<div class="flex items-center gap-5 overflow-x-auto py-1">${buildItems(isNewEntry)}</div>`;
+    container.innerHTML = `<div class="flex items-center gap-5 overflow-x-auto py-2 px-1">${buildItems(isNewEntry)}</div>`;
   }
 }
 

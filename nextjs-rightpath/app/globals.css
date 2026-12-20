@@ -832,8 +832,8 @@ header.is-scrolled .navbar-island {
 }
 
 .donor-reel-fade {
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 22px, black calc(100% - 22px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, black 22px, black calc(100% - 22px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 16px, black calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 16px, black calc(100% - 16px), transparent 100%);
 }
 
 .donor-reel-card {
@@ -891,8 +891,12 @@ header.is-scrolled .navbar-island {
 }
 
 .donor-amount-badge {
-  position: relative;
+  position: absolute;
+  bottom: -0.35rem;
+  left: 50%;
+  z-index: 10;
   overflow: hidden;
+  transform: translateX(-50%);
   animation: donorBadgePulse 3s ease-in-out infinite;
 }
 
@@ -909,8 +913,8 @@ header.is-scrolled .navbar-island {
 }
 
 @keyframes donorBadgePulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); }
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.06); }
 }
 
 @keyframes donorBadgeSheen {

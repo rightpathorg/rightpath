@@ -21,7 +21,7 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
   const shouldScroll = donors.length >= 4;
 
   const renderDonorItems = (keyPrefix) => (
-    <div className="flex items-center gap-5 pr-5 flex-shrink-0 py-1">
+    <div className="flex items-center gap-5 pr-5 flex-shrink-0 py-2">
       {donors.map((d, idx) => {
         const isNewest = idx === 0;
         return (
@@ -31,27 +31,27 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
             style={{ animationDelay: `${(idx * 0.35).toFixed(2)}s` }}
           >
             <div
-              className="donor-avatar-ring relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm"
+              className="donor-avatar-ring relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm flex-shrink-0"
               style={{ animationDelay: `${(idx * 0.4).toFixed(2)}s` }}
             >
-              <div className="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs">
+              <div className="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs flex-shrink-0">
                 {d.photo ? (
                   <img
                     src={d.photo}
                     alt={d.name || 'Donor'}
                     width="48"
                     height="48"
-                    className="w-full h-full object-cover"
+                    className="block w-full h-full object-cover"
                   />
                 ) : (
                   <span>{getInitials(d.name)}</span>
                 )}
               </div>
-              <span className="donor-amount-badge absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">
+              <span className="donor-amount-badge absolute -bottom-1 bg-primary text-white font-bold text-[9px] leading-none px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">
                 ₹{Number(d.amount || 0).toLocaleString('en-IN')}
               </span>
             </div>
-            <span className="text-[11px] font-bold text-on-surface mt-1.5 max-w-[76px] truncate">
+            <span className="text-[11px] font-bold text-on-surface mt-3 max-w-[76px] truncate">
               {getShortName(d.name)}
             </span>
             <span className="text-[9px] text-text-muted max-w-[76px] truncate">
