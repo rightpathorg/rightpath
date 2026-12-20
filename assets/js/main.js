@@ -912,9 +912,7 @@ function openDonationModal(presetAmount, presetCause) {
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 
-  if (presetAmount) {
-    setModalAmount(presetAmount);
-  }
+  setModalAmount(presetAmount || globalSelectedAmount || 1200);
   if (presetCause) {
     const select = document.getElementById('modalProgramSelect');
     if (select) {
@@ -937,16 +935,20 @@ function closeDonationModal() {
   }
 }
 
+function getPresetButtonAmount(btn) {
+  const match = (btn.innerText || '').match(/₹\s*([\d,]+)/);
+  return match ? parseInt(match[1].replace(/,/g, ''), 10) : NaN;
+}
+
 function setModalAmount(amount) {
   globalSelectedAmount = amount;
   const customInput = document.getElementById('modalCustomAmount');
-  if (customInput) customInput.value = '';
+  if (customInput) customInput.value = String(amount);
 
   const buttons = document.querySelectorAll('.modal-amt-btn');
   buttons.forEach((btn) => {
-    const text = btn.innerText.replace(/[^0-9]/g, '');
     const title = btn.querySelector('.amt-label');
-    if (parseInt(text) === amount) {
+    if (getPresetButtonAmount(btn) === Number(amount)) {
       btn.className = 'modal-amt-btn py-2.5 px-2 rounded-lg border-2 border-primary bg-surface-mint text-center transition-all';
       if (title) title.className = 'amt-label block text-sm font-bold text-primary';
     } else {
@@ -966,12 +968,11 @@ function initDonationSystem() {
   window.setDonationAmount = function(amount) {
     globalSelectedAmount = amount;
     const custom = document.getElementById('customAmountInput');
-    if (custom) custom.value = '';
+    if (custom) custom.value = String(amount);
 
     const buttons = document.querySelectorAll('.page-amt-btn');
     buttons.forEach((btn) => {
-      const text = btn.innerText.replace(/[^0-9]/g, '');
-      if (parseInt(text) === amount) {
+      if (getPresetButtonAmount(btn) === Number(amount)) {
         btn.className = 'page-amt-btn py-3 px-3 rounded-lg border-2 border-primary bg-surface-mint text-center font-bold text-primary transition-all shadow-sm';
       } else {
         btn.className = 'page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale';
@@ -998,14 +999,20 @@ function initDonationSystem() {
   const customModal = document.getElementById('modalCustomAmount');
   if (customModal) {
     customModal.addEventListener('input', (e) => {
-      const val = parseInt(e.target.value);
+      const val = parseInt(e.target.value, 10);
+      document.querySelectorAll('.modal-amt-btn').forEach((b) => {
+        const btnAmt = getPresetButtonAmount(b);
+        const t = b.querySelector('.amt-label');
+        if (val && btnAmt === val) {
+          b.className = 'modal-amt-btn py-2.5 px-2 rounded-lg border-2 border-primary bg-surface-mint text-center transition-all';
+          if (t) t.className = 'amt-label block text-sm font-bold text-primary';
+        } else {
+          b.className = 'modal-amt-btn py-2.5 px-2 rounded-lg border border-border-subtle text-center hover:border-primary transition-all bg-surface-pale';
+          if (t) t.className = 'amt-label block text-sm font-bold text-on-surface';
+        }
+      });
       if (val && val > 0) {
         globalSelectedAmount = val;
-        document.querySelectorAll('.modal-amt-btn').forEach((b) => {
-          b.className = 'modal-amt-btn py-2.5 px-2 rounded-lg border border-border-subtle text-center hover:border-primary transition-all bg-surface-pale';
-          const t = b.querySelector('.amt-label');
-          if (t) t.className = 'amt-label block text-sm font-bold text-on-surface';
-        });
         const submitBtnText = document.getElementById('modalSubmitBtnText');
         if (submitBtnText) {
           submitBtnText.innerText = `Proceed to Pay ₹${Number(val).toLocaleString('en-IN')} (सुरक्षित भुगतान)`;
@@ -1017,12 +1024,17 @@ function initDonationSystem() {
   const customPage = document.getElementById('customAmountInput');
   if (customPage) {
     customPage.addEventListener('input', (e) => {
-      const val = parseInt(e.target.value);
+      const val = parseInt(e.target.value, 10);
+      document.querySelectorAll('.page-amt-btn').forEach((b) => {
+        const btnAmt = getPresetButtonAmount(b);
+        if (val && btnAmt === val) {
+          b.className = 'page-amt-btn py-3 px-3 rounded-lg border-2 border-primary bg-surface-mint text-center font-bold text-primary transition-all shadow-sm';
+        } else {
+          b.className = 'page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale';
+        }
+      });
       if (val && val > 0) {
         globalSelectedAmount = val;
-        document.querySelectorAll('.page-amt-btn').forEach((b) => {
-          b.className = 'page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale';
-        });
         const pageSubmitBtnText = document.getElementById('donateBtnText');
         if (pageSubmitBtnText) {
           pageSubmitBtnText.innerText = `Proceed to Donate ₹${Number(val).toLocaleString('en-IN')}`;

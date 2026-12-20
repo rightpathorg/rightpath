@@ -34,7 +34,7 @@ function compressImageToAvatar(file) {
 export default function DonationModal({ isOpen, onClose, onDonationComplete, defaultAmount = 1200, defaultCause = '' }) {
   const [frequency, setFrequency] = useState('one-time');
   const [amount, setAmount] = useState(defaultAmount);
-  const [customAmount, setCustomAmount] = useState('');
+  const [customAmount, setCustomAmount] = useState(String(defaultAmount));
   const [cause, setCause] = useState(defaultCause || 'General Corpus - Immediate Need');
   const [donorName, setDonorName] = useState('');
   const [donorEmail, setDonorEmail] = useState('');
@@ -45,7 +45,10 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
   const galleryInputRef = useRef(null);
 
   useEffect(() => {
-    if (defaultAmount) setAmount(defaultAmount);
+    if (defaultAmount) {
+      setAmount(defaultAmount);
+      setCustomAmount(String(defaultAmount));
+    }
     if (defaultCause) setCause(defaultCause);
     setSubmitted(false);
   }, [defaultAmount, defaultCause, isOpen]);
@@ -101,7 +104,6 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
     setDonorEmail('');
     setDonorPhoto('');
     setPhotoError('');
-    setCustomAmount('');
     setTimeout(() => {
       onClose();
     }, 1800);
@@ -195,12 +197,12 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                     { amt: 3000, label: 'Vocational Kit' },
                     { amt: 5000, label: 'Semester' }
                   ].map((tier) => {
-                    const isSelected = amount === tier.amt && !customAmount;
+                    const isSelected = Number(customAmount) === tier.amt;
                     return (
                       <button
                         key={tier.amt}
                         type="button"
-                        onClick={() => { setAmount(tier.amt); setCustomAmount(''); }}
+                        onClick={() => { setAmount(tier.amt); setCustomAmount(String(tier.amt)); }}
                         className={`py-2 px-2 rounded-xl text-center transition-all ${isSelected ? 'border-2 border-primary bg-surface-mint text-primary font-bold shadow-sm' : 'border border-border-subtle hover:border-primary bg-surface-pale text-on-surface'}`}
                       >
                         <span className="block text-xs sm:text-sm font-bold">₹{tier.amt.toLocaleString('en-IN')}</span>
@@ -220,8 +222,10 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                   placeholder="Enter custom amount (INR)"
                   value={customAmount}
                   onChange={(e) => {
-                    setCustomAmount(e.target.value);
-                    if (e.target.value) setAmount(Number(e.target.value));
+                    const val = e.target.value;
+                    setCustomAmount(val);
+                    const num = Number(val);
+                    if (val !== '' && Number.isFinite(num) && num > 0) setAmount(num);
                   }}
                   className="w-full bg-surface-pale border border-border-subtle rounded-xl pl-8 pr-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
                 />

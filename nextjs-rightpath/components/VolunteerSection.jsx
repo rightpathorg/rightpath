@@ -4,7 +4,7 @@ import { useState } from 'react';
 export default function VolunteerSection({ onOpenDonation, onDonationComplete }) {
   const [selectedCause, setSelectedCause] = useState('General Corpus - Where Needed Most');
   const [amount, setAmount] = useState(1200);
-  const [customAmount, setCustomAmount] = useState('');
+  const [customAmount, setCustomAmount] = useState('1200');
   const [donorName, setDonorName] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -21,7 +21,7 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
     }
     setIsSuccess(true);
     setDonorName('');
-    setCustomAmount('');
+    setCustomAmount(String(Number(amount) || 1200));
   };
 
   return (
@@ -91,12 +91,12 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
                         { amt: 3000, label: 'Tailoring Kit' },
                         { amt: 5000, label: 'Semester' }
                       ].map((tier) => {
-                        const isSelected = amount === tier.amt && !customAmount;
+                        const isSelected = Number(customAmount) === tier.amt;
                         return (
                           <button
                             key={tier.amt}
                             type="button"
-                            onClick={() => { setAmount(tier.amt); setCustomAmount(''); }}
+                            onClick={() => { setAmount(tier.amt); setCustomAmount(String(tier.amt)); }}
                             className={`donation-preset-btn py-3 px-3 rounded-xl text-center font-bold border ${isSelected ? 'selected' : 'border-border-subtle text-on-surface bg-surface-pale hover:border-primary/50'}`}
                           >
                             ₹{tier.amt.toLocaleString('en-IN')}
@@ -128,8 +128,10 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
                         placeholder="Other amount"
                         value={customAmount}
                         onChange={(e) => {
-                          setCustomAmount(e.target.value);
-                          if (e.target.value) setAmount(Number(e.target.value));
+                          const val = e.target.value;
+                          setCustomAmount(val);
+                          const num = Number(val);
+                          if (val !== '' && Number.isFinite(num) && num > 0) setAmount(num);
                         }}
                         className="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary font-medium"
                       />
