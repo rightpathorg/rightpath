@@ -3,8 +3,8 @@ import { useState } from 'react';
 
 export default function VolunteerSection({ onOpenDonation, onDonationComplete }) {
   const [selectedCause, setSelectedCause] = useState('General Corpus - Where Needed Most');
-  const [amount, setAmount] = useState(1200);
-  const [customAmount, setCustomAmount] = useState('1200');
+  const [amount, setAmount] = useState(500);
+  const [customAmount, setCustomAmount] = useState('500');
   const [donorName, setDonorName] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -13,7 +13,7 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
     if (typeof onDonationComplete === 'function') {
       onDonationComplete({
         name: donorName.trim() || 'Kind Supporter',
-        amount: Number(amount) || 1200,
+        amount: Number(amount) || 500,
         cause: selectedCause,
         frequency: 'one-time',
         created_at: new Date().toISOString(),
@@ -21,7 +21,7 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
     }
     setIsSuccess(true);
     setDonorName('');
-    setCustomAmount(String(Number(amount) || 1200));
+    setCustomAmount(String(Number(amount) || 500));
   };
 
   return (
@@ -86,10 +86,10 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
                     <label className="block text-xs font-bold text-on-surface mb-1.5">Contribution Amount (INR)</label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       {[
+                        { amt: 50, label: 'Helping Hand' },
+                        { amt: 100, label: 'Warm Meal' },
                         { amt: 500, label: 'School Kit' },
-                        { amt: 1200, label: '1 Mo Meals' },
-                        { amt: 3000, label: 'Tailoring Kit' },
-                        { amt: 5000, label: 'Semester' }
+                        { amt: 1000, label: 'Monthly Care' }
                       ].map((tier) => {
                         const isSelected = Number(customAmount) === tier.amt;
                         return (
@@ -124,7 +124,7 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
                       <label className="block text-xs font-bold text-on-surface mb-1">Custom Amount (₹)</label>
                       <input
                         type="number"
-                        min="100"
+                        min="50"
                         placeholder="Other amount"
                         value={customAmount}
                         onChange={(e) => {

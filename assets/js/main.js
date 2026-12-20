@@ -903,7 +903,7 @@ function initMobileNav() {
 /* ==========================================================================
    10. Comprehensive Donation System (Modal + In-Page Module)
    ========================================================================== */
-let globalSelectedAmount = 1200;
+let globalSelectedAmount = 500;
 
 function openDonationModal(presetAmount, presetCause) {
   const modal = document.getElementById('donationModal');
@@ -912,7 +912,7 @@ function openDonationModal(presetAmount, presetCause) {
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 
-  setModalAmount(presetAmount || globalSelectedAmount || 1200);
+  setModalAmount(presetAmount || globalSelectedAmount || 500);
   if (presetCause) {
     const select = document.getElementById('modalProgramSelect');
     if (select) {

@@ -192,10 +192,10 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                 <label className="block text-xs font-bold text-on-surface mb-1">Select Donation Tier</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
+                    { amt: 50, label: 'Helping Hand' },
+                    { amt: 100, label: 'Warm Meal' },
                     { amt: 500, label: 'Stationery Kit' },
-                    { amt: 1200, label: '1 Mo Meals' },
-                    { amt: 3000, label: 'Vocational Kit' },
-                    { amt: 5000, label: 'Semester' }
+                    { amt: 1000, label: 'Monthly Care' }
                   ].map((tier) => {
                     const isSelected = Number(customAmount) === tier.amt;
                     return (
@@ -218,7 +218,7 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                 <span className="absolute left-3.5 top-2 text-text-muted font-bold text-xs sm:text-sm">₹</span>
                 <input
                   type="number"
-                  min="100"
+                  min="50"
                   placeholder="Enter custom amount (INR)"
                   value={customAmount}
                   onChange={(e) => {

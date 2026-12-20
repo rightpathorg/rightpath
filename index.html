@@ -830,21 +830,21 @@
               <div>
                 <label class="block text-xs font-bold text-on-surface mb-1.5">Contribution Amount (INR)</label>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <button type="button" onclick="setDonationAmount(500)" class="page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale">
+                  <button type="button" onclick="setDonationAmount(50)" class="page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale">
+                    ₹50
+                    <span class="block text-[10px] text-text-muted font-normal mt-0.5">Helping Hand</span>
+                  </button>
+                  <button type="button" onclick="setDonationAmount(100)" class="page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale">
+                    ₹100
+                    <span class="block text-[10px] text-text-muted font-normal mt-0.5">Warm Meal</span>
+                  </button>
+                  <button type="button" onclick="setDonationAmount(500)" class="page-amt-btn py-3 px-3 rounded-lg border-2 border-primary bg-surface-mint text-center font-bold text-primary transition-all shadow-sm">
                     ₹500
-                    <span class="block text-[10px] text-text-muted font-normal mt-0.5">School Kit</span>
+                    <span class="block text-[10px] text-primary font-semibold mt-0.5">School Kit</span>
                   </button>
-                  <button type="button" onclick="setDonationAmount(1200)" class="page-amt-btn py-3 px-3 rounded-lg border-2 border-primary bg-surface-mint text-center font-bold text-primary transition-all shadow-sm">
-                    ₹1,200
-                    <span class="block text-[10px] text-primary font-semibold mt-0.5">1 Mo Meals</span>
-                  </button>
-                  <button type="button" onclick="setDonationAmount(3000)" class="page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale">
-                    ₹3,000
-                    <span class="block text-[10px] text-text-muted font-normal mt-0.5">Tailoring Kit</span>
-                  </button>
-                  <button type="button" onclick="setDonationAmount(5000)" class="page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale">
-                    ₹5,000
-                    <span class="block text-[10px] text-text-muted font-normal mt-0.5">Semester</span>
+                  <button type="button" onclick="setDonationAmount(1000)" class="page-amt-btn py-3 px-3 rounded-lg border border-border-subtle text-center font-bold text-on-surface hover:border-primary transition-all bg-surface-pale">
+                    ₹1,000
+                    <span class="block text-[10px] text-text-muted font-normal mt-0.5">Monthly Care</span>
                   </button>
                 </div>
               </div>
@@ -852,7 +852,7 @@
               <!-- Custom Amount -->
               <div>
                 <label class="block text-xs font-bold text-on-surface mb-1">Custom Amount (₹)</label>
-                <input id="customAmountInput" type="number" min="100" value="1200" placeholder="Other amount" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                <input id="customAmountInput" type="number" min="50" value="500" placeholder="Other amount" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
               </div>
 
               <!-- Trust Notice -->
@@ -867,7 +867,7 @@
               <!-- Submit -->
               <button id="donateSubmitBtn" type="submit" class="w-full py-3.5 bg-primary hover:bg-[#153f30] text-white font-bold text-base rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined">favorite</span>
-                <span id="donateBtnText">Proceed to Donate ₹1,200</span>
+                <span id="donateBtnText">Proceed to Donate ₹500</span>
               </button>
             </form>
 
@@ -1095,21 +1095,21 @@
         <div>
           <label class="block text-xs font-bold text-on-surface mb-1">Select Donation Tier</label>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button type="button" onclick="setModalAmount(500)" class="modal-amt-btn py-2.5 px-2 rounded-xl border border-border-subtle text-center hover:border-primary transition-all bg-surface-pale">
-              <span class="amt-label block text-sm font-bold text-on-surface">₹500</span>
-              <span class="block text-[10px] text-text-muted">Stationery Kit</span>
+            <button type="button" onclick="setModalAmount(50)" class="modal-amt-btn py-2.5 px-2 rounded-xl border border-border-subtle text-center hover:border-primary transition-all bg-surface-pale">
+              <span class="amt-label block text-sm font-bold text-on-surface">₹50</span>
+              <span class="block text-[10px] text-text-muted">Helping Hand</span>
             </button>
-            <button type="button" onclick="setModalAmount(1200)" class="modal-amt-btn py-2.5 px-2 rounded-xl border-2 border-primary bg-surface-mint text-center transition-all">
-              <span class="amt-label block text-sm font-bold text-primary">₹1,200</span>
-              <span class="block text-[10px] text-primary font-semibold">1 Mo Meals</span>
+            <button type="button" onclick="setModalAmount(100)" class="modal-amt-btn py-2.5 px-2 rounded-xl border border-border-subtle text-center hover:border-primary transition-all bg-surface-pale">
+              <span class="amt-label block text-sm font-bold text-on-surface">₹100</span>
+              <span class="block text-[10px] text-text-muted">Warm Meal</span>
             </button>
-            <button type="button" onclick="setModalAmount(3000)" class="modal-amt-btn py-2.5 px-2 rounded-xl border border-border-subtle text-center hover:border-primary transition-all bg-surface-pale">
-              <span class="amt-label block text-sm font-bold text-on-surface">₹3,000</span>
-              <span class="block text-[10px] text-text-muted">Vocational Kit</span>
+            <button type="button" onclick="setModalAmount(500)" class="modal-amt-btn py-2.5 px-2 rounded-xl border-2 border-primary bg-surface-mint text-center transition-all">
+              <span class="amt-label block text-sm font-bold text-primary">₹500</span>
+              <span class="block text-[10px] text-primary font-semibold">Stationery Kit</span>
             </button>
-            <button type="button" onclick="setModalAmount(5000)" class="modal-amt-btn py-2.5 px-2 rounded-xl border border-border-subtle text-center hover:border-primary transition-all bg-surface-pale">
-              <span class="amt-label block text-sm font-bold text-on-surface">₹5,000</span>
-              <span class="block text-[10px] text-text-muted">Semester</span>
+            <button type="button" onclick="setModalAmount(1000)" class="modal-amt-btn py-2.5 px-2 rounded-xl border border-border-subtle text-center hover:border-primary transition-all bg-surface-pale">
+              <span class="amt-label block text-sm font-bold text-on-surface">₹1,000</span>
+              <span class="block text-[10px] text-text-muted">Monthly Care</span>
             </button>
           </div>
         </div>
@@ -1117,7 +1117,7 @@
         <!-- Custom Amount -->
         <div class="relative">
           <span class="absolute left-3.5 top-2.5 text-text-muted font-bold text-sm">₹</span>
-          <input id="modalCustomAmount" type="number" min="100" value="1200" placeholder="Enter custom amount (INR)" class="w-full bg-surface-pale border border-border-subtle rounded-xl pl-8 pr-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+          <input id="modalCustomAmount" type="number" min="50" value="500" placeholder="Enter custom amount (INR)" class="w-full bg-surface-pale border border-border-subtle rounded-xl pl-8 pr-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
         </div>
 
         <!-- Donor Information -->
@@ -1191,7 +1191,7 @@
         <div class="pt-2 space-y-2">
           <button id="modalSubmitBtn" type="submit" class="w-full py-3.5 bg-primary hover:bg-[#153f30] text-white font-bold text-sm sm:text-base rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
             <span class="material-symbols-outlined text-lg">lock</span>
-            <span id="modalSubmitBtnText">Proceed to Pay ₹1,200 (सुरक्षित भुगतान)</span>
+            <span id="modalSubmitBtnText">Proceed to Pay ₹500 (सुरक्षित भुगतान)</span>
           </button>
           <div class="flex items-center justify-between text-text-muted text-[11px] px-1">
             <span class="flex items-center gap-1">
