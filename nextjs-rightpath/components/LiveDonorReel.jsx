@@ -21,41 +21,45 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
   const shouldScroll = donors.length >= 4;
 
   const renderDonorItems = (keyPrefix) => (
-    <div className="flex items-center gap-5 pr-5 flex-shrink-0">
-      {donors.map((d, idx) => (
-        <div
-          key={`${keyPrefix}-${d.id || d.created_at || idx}`}
-          className="flex flex-col items-center flex-shrink-0 group cursor-default transition-all hover:scale-105"
-        >
+    <div className="flex items-center gap-5 pr-5 flex-shrink-0 py-1">
+      {donors.map((d, idx) => {
+        const isNewest = idx === 0;
+        return (
           <div
-            className="relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm"
-            style={{ background: 'linear-gradient(135deg, #ff9933 0%, #ffffff 50%, #138808 100%)' }}
+            key={`${keyPrefix}-${d.id || d.created_at || idx}`}
+            className={`donor-reel-card flex flex-col items-center flex-shrink-0 group cursor-default${isNewest ? ' donor-newest donor-pop-in' : ''}`}
+            style={{ animationDelay: `${(idx * 0.35).toFixed(2)}s` }}
           >
-            <div className="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs">
-              {d.photo ? (
-                <img
-                  src={d.photo}
-                  alt={d.name || 'Donor'}
-                  width="48"
-                  height="48"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span>{getInitials(d.name)}</span>
-              )}
+            <div
+              className="donor-avatar-ring relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm"
+              style={{ animationDelay: `${(idx * 0.4).toFixed(2)}s` }}
+            >
+              <div className="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs">
+                {d.photo ? (
+                  <img
+                    src={d.photo}
+                    alt={d.name || 'Donor'}
+                    width="48"
+                    height="48"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span>{getInitials(d.name)}</span>
+                )}
+              </div>
+              <span className="donor-amount-badge absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">
+                ₹{Number(d.amount || 0).toLocaleString('en-IN')}
+              </span>
             </div>
-            <span className="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">
-              ₹{Number(d.amount || 0).toLocaleString('en-IN')}
+            <span className="text-[11px] font-bold text-on-surface mt-1.5 max-w-[76px] truncate">
+              {getShortName(d.name)}
+            </span>
+            <span className="text-[9px] text-text-muted max-w-[76px] truncate">
+              {getShortCause(d.cause)}
             </span>
           </div>
-          <span className="text-[11px] font-bold text-on-surface mt-1.5 max-w-[76px] truncate">
-            {getShortName(d.name)}
-          </span>
-          <span className="text-[9px] text-text-muted max-w-[76px] truncate">
-            {getShortCause(d.cause)}
-          </span>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 
@@ -64,7 +68,7 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
       <div className="w-full px-4 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between gap-3 mb-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 bg-red-50 text-red-600 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide">
+            <span className="donor-live-pill inline-flex items-center gap-1.5 bg-red-50 text-red-600 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
@@ -117,12 +121,12 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
         </div>
 
         {/* Dynamic Live Donors */}
-        <div className="marquee-container relative flex-1 min-w-0 overflow-hidden">
+        <div className={`marquee-container relative flex-1 min-w-0 overflow-hidden${shouldScroll ? ' donor-reel-fade' : ''}`}>
           {donors.length === 0 ? (
             <button
               type="button"
-              onClick={() => onOpenDonation(1200)}
-              className="flex items-center gap-2.5 text-left py-2 px-3 rounded-xl bg-surface-mint/60 border border-border-subtle hover:border-primary/40 transition-all"
+              onClick={() => onOpenDonation(500)}
+              className="donor-empty-banner flex items-center gap-2.5 text-left py-2 px-3 rounded-xl border border-primary/20 hover:border-primary/40 transition-all"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0" />
               <span className="text-xs sm:text-sm text-on-surface-variant">
@@ -141,7 +145,7 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
           )}
         </div>
       </div>
-      <div className="tricolor-accent-bar absolute bottom-0 left-0 right-0 z-20" aria-hidden="true" />
+      <div className="tricolor-accent-bar donor-tricolor-flow absolute bottom-0 left-0 right-0 z-20" aria-hidden="true" />
     </section>
   );
 }

@@ -1049,6 +1049,155 @@ footer {
    Mobile Performance Optimization (<= 768px)
    Keep the exact visual polish while removing costly blur stacks & idle GPU loops
    ========================================================================== */
+/* Live Donor Reel Premium Animations */
+.donor-live-pill {
+  position: relative;
+  animation: donorLiveGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes donorLiveGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0), 0 0 12px rgba(239, 68, 68, 0.25);
+  }
+}
+
+.donor-reel-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 22px, black calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 22px, black calc(100% - 22px), transparent 100%);
+}
+
+.donor-reel-card {
+  position: relative;
+  animation: donorCardFloat 3.6s ease-in-out infinite;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+  will-change: transform;
+}
+
+.donor-reel-card:hover {
+  animation-play-state: paused;
+  transform: translateY(-4px) scale(1.08);
+  z-index: 10;
+}
+
+.donor-pop-in {
+  animation: donorPopIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both, donorCardFloat 3.6s ease-in-out 0.55s infinite;
+}
+
+@keyframes donorCardFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3.5px); }
+}
+
+@keyframes donorPopIn {
+  0% { opacity: 0; transform: scale(0.5) translateY(10px); }
+  70% { opacity: 1; transform: scale(1.1) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.donor-avatar-ring {
+  background: linear-gradient(135deg, #ff9933 0%, #ffffff 30%, #138808 62%, #000080 82%, #ff9933 100%);
+  background-size: 300% 300%;
+  animation: donorRingFlow 4.5s ease infinite;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.donor-reel-card:hover .donor-avatar-ring {
+  box-shadow: 0 0 18px rgba(255, 153, 51, 0.45), 0 0 12px rgba(19, 136, 8, 0.4);
+}
+
+.donor-newest .donor-avatar-ring {
+  animation: donorRingFlow 3.5s ease infinite, donorNewestHalo 2.2s ease-in-out infinite;
+}
+
+@keyframes donorRingFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes donorNewestHalo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(19, 136, 8, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(19, 136, 8, 0), 0 0 14px rgba(255, 153, 51, 0.35); }
+}
+
+.donor-amount-badge {
+  position: relative;
+  overflow: hidden;
+  animation: donorBadgePulse 3s ease-in-out infinite;
+}
+
+.donor-amount-badge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: donorBadgeSheen 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes donorBadgePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes donorBadgeSheen {
+  0%, 55% { left: -120%; }
+  100% { left: 160%; }
+}
+
+.donor-empty-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, #eaf4eb 0%, #fffaf2 50%, #eaf4eb 100%);
+  background-size: 220% 100%;
+  animation: donorBannerShift 6s ease-in-out infinite, donorBannerGlow 3s ease-in-out infinite;
+}
+
+.donor-empty-banner::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -100%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(60deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+  transform: rotate(22deg);
+  animation: donorEmptySheen 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes donorBannerShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes donorBannerGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(19, 136, 8, 0.14); }
+  50% { box-shadow: 0 0 0 4px rgba(19, 136, 8, 0.08), 0 4px 16px rgba(255, 153, 51, 0.16); }
+}
+
+@keyframes donorEmptySheen {
+  0% { left: -100%; }
+  45%, 100% { left: 220%; }
+}
+
+.donor-tricolor-flow {
+  background: linear-gradient(90deg, #ff9933 0%, #ffffff 25%, #138808 50%, #ffffff 75%, #ff9933 100%);
+  background-size: 200% 100%;
+  animation: donorTricolorSlide 6s linear infinite;
+}
+
+@keyframes donorTricolorSlide {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
 @media (max-width: 768px) {
   .navbar-island {
     background: linear-gradient(90deg, rgba(255, 249, 242, 0.97) 0%, rgba(255, 255, 255, 0.97) 50%, rgba(242, 250, 243, 0.97) 100%);

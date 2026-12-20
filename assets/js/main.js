@@ -96,7 +96,7 @@ function escapeDonorText(str) {
   }[c]));
 }
 
-function renderLiveDonorReel(donors) {
+function renderLiveDonorReel(donors, isNewEntry = false) {
   const container = document.getElementById('liveDonorContainer');
   const countText = document.getElementById('liveDonorCountText');
   if (!container) return;
@@ -108,8 +108,9 @@ function renderLiveDonorReel(donors) {
   }
 
   if (!donors.length) {
+    container.classList.remove('donor-reel-fade');
     container.innerHTML = `
-      <button type="button" onclick="openDonationModal(1200)" class="flex items-center gap-2.5 text-left py-2 px-3 rounded-xl bg-surface-mint/60 border border-border-subtle hover:border-primary/40 transition-all">
+      <button type="button" onclick="openDonationModal(500)" class="donor-empty-banner flex items-center gap-2.5 text-left py-2 px-3 rounded-xl border border-primary/20 hover:border-primary/40 transition-all">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
         <span class="text-xs sm:text-sm text-on-surface-variant">
           <strong class="text-primary font-bold">Be the first supporter today!</strong> Donate karke apna naam yahan live dekhein.
@@ -119,21 +120,25 @@ function renderLiveDonorReel(donors) {
     return;
   }
 
-  const buildItems = () => donors.map((d) => {
+  const buildItems = (markNewest = false) => donors.map((d, idx) => {
     const parts = String(d.name || 'Kind Supporter').trim().split(/\s+/).filter(Boolean);
     const initials = parts.length <= 1 ? (parts[0] || 'RP').slice(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     const shortName = parts.length <= 1 ? (parts[0] || 'Supporter') : `${parts[0]} ${parts[parts.length - 1][0]}.`;
     const shortCause = String(d.cause || 'General').split(/[-–(]/)[0].trim().slice(0, 18) || 'General';
+    const isNewest = idx === 0;
+    const cardClasses = `donor-reel-card flex flex-col items-center flex-shrink-0 group cursor-default${isNewest ? ' donor-newest' : ''}${markNewest && isNewest ? ' donor-pop-in' : ''}`;
+    const delayStyle = `style="animation-delay: ${(idx * 0.35).toFixed(2)}s;"`;
+    const ringDelayStyle = `style="animation-delay: ${(idx * 0.4).toFixed(2)}s;"`;
     const avatarInner = d.photo
       ? `<img src="${d.photo}" alt="${escapeDonorText(d.name)}" width="48" height="48" class="w-full h-full object-cover">`
       : `<span>${escapeDonorText(initials)}</span>`;
     return `
-      <div class="flex flex-col items-center flex-shrink-0 group cursor-default transition-all hover:scale-105">
-        <div class="relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #ff9933 0%, #ffffff 50%, #138808 100%);">
+      <div class="${cardClasses}" ${delayStyle}>
+        <div class="donor-avatar-ring relative w-12 h-12 rounded-full p-[2px] flex items-center justify-center shadow-sm" ${ringDelayStyle}>
           <div class="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs">
             ${avatarInner}
           </div>
-          <span class="absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">₹${Number(d.amount || 0).toLocaleString('en-IN')}</span>
+          <span class="donor-amount-badge absolute -bottom-1 bg-primary text-white font-bold text-[9px] px-1.5 py-0.5 rounded-full ring-2 ring-white shadow-sm whitespace-nowrap">₹${Number(d.amount || 0).toLocaleString('en-IN')}</span>
         </div>
         <span class="text-[11px] font-bold text-on-surface mt-1.5 max-w-[76px] truncate">${escapeDonorText(shortName)}</span>
         <span class="text-[9px] text-text-muted max-w-[76px] truncate">${escapeDonorText(shortCause)}</span>
@@ -142,15 +147,17 @@ function renderLiveDonorReel(donors) {
   }).join('');
 
   if (donors.length >= 4) {
-    const html = buildItems();
+    container.classList.add('donor-reel-fade');
+    const html = buildItems(isNewEntry);
     container.innerHTML = `
-      <div class="marquee-track flex items-center">
+      <div class="marquee-track flex items-center py-1">
         <div class="flex items-center gap-5 pr-5 flex-shrink-0">${html}</div>
         <div aria-hidden="true" class="flex items-center gap-5 pr-5 flex-shrink-0">${html}</div>
       </div>
     `;
   } else {
-    container.innerHTML = `<div class="flex items-center gap-5 overflow-x-auto pb-1">${buildItems()}</div>`;
+    container.classList.remove('donor-reel-fade');
+    container.innerHTML = `<div class="flex items-center gap-5 overflow-x-auto py-1">${buildItems(isNewEntry)}</div>`;
   }
 }
 
@@ -159,7 +166,7 @@ function addLiveDonor(entry) {
   const updated = [{
     name: entry.name || 'Kind Supporter',
     photo: entry.photo || null,
-    amount: Number(entry.amount) || 1200,
+    amount: Number(entry.amount) || 500,
     cause: entry.cause || 'General',
     created_at: new Date().toISOString()
   }, ...donors].slice(0, 30);
@@ -168,7 +175,7 @@ function addLiveDonor(entry) {
   } catch {
     // ignore storage errors
   }
-  renderLiveDonorReel(updated);
+  renderLiveDonorReel(updated, true);
 }
 
 function initLiveDonorReel() {
