@@ -54,15 +54,26 @@ $handlerScript = {
         }
 
         $relativePath = $urlPath.TrimStart("/").Replace("/", [System.IO.Path]::DirectorySeparatorChar)
-        $filePath = [System.IO.Path]::GetFullPath((Join-Path $root $relativePath))
-        $rootFull = [System.IO.Path]::GetFullPath($root)
+        $rootFull = [System.IO.Path]::GetFullPath($root).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+        $filePath = [System.IO.Path]::GetFullPath((Join-Path $rootFull $relativePath))
+        $pathSegments = $relativePath.Split([char[]]@([System.IO.Path]::DirectorySeparatorChar, '/'), [System.StringSplitOptions]::RemoveEmptyEntries)
+        $isBlockedDotPath = ($pathSegments | Where-Object { $_.StartsWith('.') }).Count -gt 0
+        $isBlockedExt = [System.IO.Path]::GetExtension($filePath).ToLower() -in @(".ps1", ".md", ".example", ".env")
 
-        if ($filePath.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase) -and (Test-Path $filePath -PathType Leaf)) {
+        $response.AddHeader("X-Content-Type-Options", "nosniff")
+        $response.AddHeader("X-Frame-Options", "SAMEORIGIN")
+        $response.AddHeader("Referrer-Policy", "strict-origin-when-cross-origin")
+
+        if ($filePath.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase) -and ($isBlockedDotPath -or $isBlockedExt)) {
+            $response.StatusCode = 403
+            $errBytes = [System.Text.Encoding]::UTF8.GetBytes("403 Forbidden")
+            $response.ContentLength64 = $errBytes.Length
+            $response.OutputStream.Write($errBytes, 0, $errBytes.Length)
+        } elseif ($filePath.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase) -and (Test-Path $filePath -PathType Leaf)) {
             $fileInfo = [System.IO.FileInfo]::new($filePath)
             $ext = $fileInfo.Extension.ToLower()
             $contentType = if ($mimeTypes.ContainsKey($ext)) { $mimeTypes[$ext] } else { "application/octet-stream" }
             $response.ContentType = $contentType
-            $response.AddHeader("Access-Control-Allow-Origin", "*")
 
             if ($ext -in @(".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ttf", ".css", ".js")) {
                 $response.AddHeader("Cache-Control", "public, max-age=604800")
@@ -101,7 +112,7 @@ $handlerScript = {
             }
         } else {
             $response.StatusCode = 404
-            $errBytes = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found: $urlPath")
+            $errBytes = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found")
             $response.ContentLength64 = $errBytes.Length
             $response.OutputStream.Write($errBytes, 0, $errBytes.Length)
         }

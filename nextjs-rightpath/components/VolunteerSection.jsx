@@ -10,18 +10,21 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const cleanName = donorName.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 100) || 'Kind Supporter';
+    const rawAmt = Number(amount);
+    const safeAmount = Number.isFinite(rawAmt) ? Math.min(10000000, Math.max(50, Math.round(rawAmt))) : 500;
     if (typeof onDonationComplete === 'function') {
       onDonationComplete({
-        name: donorName.trim() || 'Kind Supporter',
-        amount: Number(amount) || 500,
-        cause: selectedCause,
+        name: cleanName,
+        amount: safeAmount,
+        cause: String(selectedCause || 'General').slice(0, 80),
         frequency: 'one-time',
         created_at: new Date().toISOString(),
       });
     }
     setIsSuccess(true);
     setDonorName('');
-    setCustomAmount(String(Number(amount) || 500));
+    setCustomAmount(String(safeAmount));
   };
 
   return (
@@ -114,6 +117,7 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
                       <input
                         type="text"
                         required
+                        maxLength={100}
                         placeholder="e.g. Rahul Verma"
                         value={donorName}
                         onChange={(e) => setDonorName(e.target.value)}
@@ -125,6 +129,7 @@ export default function VolunteerSection({ onOpenDonation, onDonationComplete })
                       <input
                         type="number"
                         min="50"
+                        max="10000000"
                         placeholder="Other amount"
                         value={customAmount}
                         onChange={(e) => {

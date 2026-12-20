@@ -20,6 +20,8 @@ function loadSupabaseSdk() {
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.referrerPolicy = 'no-referrer';
     script.onload = () => resolve();
     script.onerror = (err) => {
       supabaseLoadPromise = null;
@@ -31,9 +33,21 @@ function loadSupabaseSdk() {
   return supabaseLoadPromise;
 }
 
+function sanitizeField(val, maxLen = 100) {
+  return String(val || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+}
+
+function sanitizeAmount(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num < 50 || num > 10000000) {
+    throw new Error('Invalid donation amount');
+  }
+  return Math.round(num);
+}
+
 async function getSupabaseClient() {
   if (supabaseClient) return supabaseClient;
-  if (!SUPABASE_CONFIG.url || SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID')) {
+  if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.url.startsWith('https://') || SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID')) {
     return null;
   }
   try {
@@ -55,16 +69,17 @@ window.RightPathSupabase = {
   async saveDonation(record) {
     const client = await getSupabaseClient();
     if (!client) {
-      console.info('Supabase credentials not configured yet. Payload:', record);
+      console.info('Supabase credentials not configured yet.');
       return { success: false, offline: true };
     }
+    const frequency = record.frequency === 'monthly' ? 'monthly' : 'one-time';
     const { data, error } = await client.from('donations').insert([{
-      donor_name: record.name || 'Anonymous',
-      donor_email: record.email || null,
-      donor_phone: record.phone || null,
-      amount: record.amount,
-      frequency: record.frequency || 'one-time',
-      cause: record.cause || 'General',
+      donor_name: sanitizeField(record.name, 100) || 'Anonymous',
+      donor_email: record.email ? sanitizeField(record.email, 120) : null,
+      donor_phone: record.phone ? sanitizeField(record.phone, 20) : null,
+      amount: sanitizeAmount(record.amount),
+      frequency,
+      cause: sanitizeField(record.cause, 80) || 'General',
       created_at: new Date().toISOString()
     }]);
     if (error) throw error;
@@ -75,14 +90,14 @@ window.RightPathSupabase = {
   async saveVolunteer(record) {
     const client = await getSupabaseClient();
     if (!client) {
-      console.info('Supabase credentials not configured yet. Payload:', record);
+      console.info('Supabase credentials not configured yet.');
       return { success: false, offline: true };
     }
     const { data, error } = await client.from('volunteers').insert([{
-      name: record.name,
-      email: record.email,
-      phone: record.phone,
-      interest: record.interest,
+      name: sanitizeField(record.name, 100),
+      email: sanitizeField(record.email, 120),
+      phone: sanitizeField(record.phone, 20),
+      interest: sanitizeField(record.interest, 120),
       created_at: new Date().toISOString()
     }]);
     if (error) throw error;

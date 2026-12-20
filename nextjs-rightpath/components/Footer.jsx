@@ -46,7 +46,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-sm text-accent-sprout">mail</span>
-                <span>contact@rightpathngo.org</span>
+                <span>rightpath2027@gmail.com</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-sm text-accent-sprout">call</span>

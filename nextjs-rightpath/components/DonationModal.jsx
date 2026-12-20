@@ -70,13 +70,23 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
   const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setPhotoError('Please select a valid image.');
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+      setPhotoError('Please select a valid raster image (JPG, PNG, WebP).');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError('Image must be under 5 MB.');
+      e.target.value = '';
       return;
     }
     try {
       setPhotoError('');
       const compressed = await compressImageToAvatar(file);
+      if (typeof compressed !== 'string' || !/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(compressed)) {
+        setPhotoError('Could not process photo. Try another.');
+        return;
+      }
       setDonorPhoto(compressed);
     } catch {
       setPhotoError('Could not process photo. Try another.');
@@ -87,15 +97,18 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const cleanName = donorName.trim() || 'Kind Supporter';
+    const cleanName = donorName.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 100) || 'Kind Supporter';
+    const cleanEmail = donorEmail.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 120) || null;
+    const rawAmt = Number(amount);
+    const safeAmount = Number.isFinite(rawAmt) ? Math.min(10000000, Math.max(50, Math.round(rawAmt))) : 500;
     if (typeof onDonationComplete === 'function') {
       onDonationComplete({
         name: cleanName,
-        email: donorEmail.trim() || null,
+        email: cleanEmail,
         photo: donorPhoto || null,
-        amount: Number(amount) || 1200,
-        cause,
-        frequency,
+        amount: safeAmount,
+        cause: String(cause || 'General').slice(0, 80),
+        frequency: frequency === 'monthly' ? 'monthly' : 'one-time',
         created_at: new Date().toISOString(),
       });
     }
@@ -219,6 +232,7 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                 <input
                   type="number"
                   min="50"
+                  max="10000000"
                   placeholder="Enter custom amount (INR)"
                   value={customAmount}
                   onChange={(e) => {
@@ -238,6 +252,7 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                   <input
                     type="text"
                     required
+                    maxLength={100}
                     value={donorName}
                     onChange={(e) => setDonorName(e.target.value)}
                     placeholder="e.g. Ananya Sen"
@@ -248,6 +263,7 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                   <label className="block text-xs font-bold text-on-surface mb-0.5">Email Address (Optional)</label>
                   <input
                     type="email"
+                    maxLength={120}
                     value={donorEmail}
                     onChange={(e) => setDonorEmail(e.target.value)}
                     placeholder="ananya@example.com"

@@ -96,6 +96,39 @@ function escapeDonorText(str) {
   }[c]));
 }
 
+const ALLOWED_PHOTO_DATA_RE = /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/;
+const MAX_DONOR_PHOTO_BYTES = 200 * 1024;
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const MIN_DONATION_AMOUNT = 50;
+const MAX_DONATION_AMOUNT = 10000000;
+
+function sanitizeDonorPhoto(photo) {
+  if (typeof photo !== 'string') return '';
+  const trimmed = photo.trim();
+  if (!trimmed || trimmed.length > MAX_DONOR_PHOTO_BYTES) return '';
+  if (ALLOWED_PHOTO_DATA_RE.test(trimmed)) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') return parsed.href;
+  } catch {
+    // invalid URL
+  }
+  return '';
+}
+
+function sanitizeDonorText(str, maxLen = 80) {
+  return String(str || '')
+    .replace(/[\u0000-\u001F\u007F]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function sanitizeDonationAmount(val, fallback = 500) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(MAX_DONATION_AMOUNT, Math.max(MIN_DONATION_AMOUNT, Math.round(num)));
+}
+
 function renderLiveDonorReel(donors, isNewEntry = false) {
   const container = document.getElementById('liveDonorContainer');
   const countText = document.getElementById('liveDonorCountText');
@@ -129,8 +162,9 @@ function renderLiveDonorReel(donors, isNewEntry = false) {
     const cardClasses = `donor-reel-card flex flex-col items-center flex-shrink-0 group cursor-default${isNewest ? ' donor-newest' : ''}${markNewest && isNewest ? ' donor-pop-in' : ''}`;
     const delayStyle = `style="animation-delay: ${(idx * 0.35).toFixed(2)}s;"`;
     const ringDelayStyle = `style="animation-delay: ${(idx * 0.4).toFixed(2)}s;"`;
-    const avatarInner = d.photo
-      ? `<img src="${d.photo}" alt="${escapeDonorText(d.name)}" width="48" height="48" class="block w-full h-full object-cover">`
+    const safePhoto = sanitizeDonorPhoto(d.photo);
+    const avatarInner = safePhoto
+      ? `<img src="${escapeDonorText(safePhoto)}" alt="${escapeDonorText(d.name)}" width="48" height="48" class="block w-full h-full object-cover">`
       : `<span>${escapeDonorText(initials)}</span>`;
     return `
       <div class="${cardClasses}" ${delayStyle}>
@@ -163,11 +197,15 @@ function renderLiveDonorReel(donors, isNewEntry = false) {
 
 function addLiveDonor(entry) {
   const donors = readLiveDonors();
+  const safeName = sanitizeDonorText(entry.name, 100) || 'Kind Supporter';
+  const safeCause = sanitizeDonorText(entry.cause, 80) || 'General';
+  const safePhoto = sanitizeDonorPhoto(entry.photo) || null;
+  const safeAmount = sanitizeDonationAmount(entry.amount, 500);
   const updated = [{
-    name: entry.name || 'Kind Supporter',
-    photo: entry.photo || null,
-    amount: Number(entry.amount) || 500,
-    cause: entry.cause || 'General',
+    name: safeName,
+    photo: safePhoto,
+    amount: safeAmount,
+    cause: safeCause,
     created_at: new Date().toISOString()
   }, ...donors].slice(0, 30);
   try {
@@ -186,10 +224,13 @@ function initLiveDonorReel() {
 
   const onFilePick = async (e) => {
     const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith('image/')) return;
+    if (!file || !file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.size > MAX_UPLOAD_BYTES) return;
     try {
-      modalDonorPhotoData = await compressDonorPhoto(file);
-      if (preview) preview.innerHTML = `<img src="${modalDonorPhotoData}" alt="Donor preview" class="w-full h-full object-cover">`;
+      const compressed = await compressDonorPhoto(file);
+      const safePhoto = sanitizeDonorPhoto(compressed);
+      if (!safePhoto) return;
+      modalDonorPhotoData = safePhoto;
+      if (preview) preview.innerHTML = `<img src="${escapeDonorText(safePhoto)}" alt="Donor preview" class="w-full h-full object-cover">`;
       if (removeBtn) removeBtn.classList.remove('hidden');
     } catch {
       // ignore invalid file
@@ -1085,17 +1126,19 @@ function initDonationSystem() {
         submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-lg">sync</span> Verifying 80G Tax Deductible Gift...';
 
         // Record donation in Supabase database
-        const donorName = document.getElementById('modalDonorName')?.value || 'Anonymous';
-        const donorEmail = document.getElementById('modalDonorEmail')?.value || null;
-        const donorPhone = document.getElementById('modalDonorPhone')?.value || null;
-        const donorPan = document.getElementById('modalDonorPan')?.value || null;
-        const cause = document.getElementById('modalProgramSelect')?.value || 'General Corpus';
+        const donorName = sanitizeDonorText(document.getElementById('modalDonorName')?.value, 100) || 'Anonymous';
+        const donorEmail = sanitizeDonorText(document.getElementById('modalDonorEmail')?.value, 120) || null;
+        const donorPhone = sanitizeDonorText(document.getElementById('modalDonorPhone')?.value, 20) || null;
+        const donorPan = sanitizeDonorText(document.getElementById('modalDonorPan')?.value, 15) || null;
+        const cause = sanitizeDonorText(document.getElementById('modalProgramSelect')?.value, 80) || 'General Corpus';
+        const safeAmount = sanitizeDonationAmount(globalSelectedAmount, 500);
+        const safePhoto = sanitizeDonorPhoto(modalDonorPhotoData) || null;
 
         // Immediately add donor to Live Donor Reel
         addLiveDonor({
           name: donorName,
-          photo: modalDonorPhotoData || null,
-          amount: globalSelectedAmount,
+          photo: safePhoto,
+          amount: safeAmount,
           cause: cause
         });
         modalDonorPhotoData = '';
@@ -1110,7 +1153,7 @@ function initDonationSystem() {
             email: donorEmail,
             phone: donorPhone,
             pan: donorPan,
-            amount: globalSelectedAmount,
+            amount: safeAmount,
             cause: cause,
             frequency: 'one-time'
           }).catch((err) => console.warn('Supabase donation record notice:', err));
@@ -1120,7 +1163,7 @@ function initDonationSystem() {
           submitBtn.disabled = false;
           submitBtn.innerHTML = '<span class="material-symbols-outlined text-lg">lock</span><span id="modalSubmitBtnText">Proceed to Pay</span>';
           closeDonationModal();
-          triggerCelebrationSuccess(globalSelectedAmount);
+          triggerCelebrationSuccess(safeAmount);
         }, 1200);
       }
     });
@@ -1137,17 +1180,18 @@ function initDonationSystem() {
         btn.classList.add('opacity-70');
         btn.innerText = 'Redirecting to Secure Gateway...';
 
-        const pageCause = document.getElementById('selectedCause')?.value || 'General';
+        const pageCause = sanitizeDonorText(document.getElementById('selectedCause')?.value, 80) || 'General';
+        const safePageAmount = sanitizeDonationAmount(globalSelectedAmount, 500);
         addLiveDonor({
           name: 'Kind Supporter',
-          amount: globalSelectedAmount,
+          amount: safePageAmount,
           cause: pageCause
         });
 
         setTimeout(() => {
           btn.classList.add('hidden');
           successDiv.classList.remove('hidden');
-          triggerCelebrationSuccess(globalSelectedAmount, false);
+          triggerCelebrationSuccess(safePageAmount, false);
         }, 1000);
       }
     });

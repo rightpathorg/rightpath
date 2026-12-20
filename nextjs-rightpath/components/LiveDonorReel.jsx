@@ -13,6 +13,23 @@ function getShortName(name = 'Anonymous') {
   return `${parts[0]} ${parts[parts.length - 1][0]}.`;
 }
 
+const ALLOWED_PHOTO_DATA_RE = /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/;
+const MAX_DONOR_PHOTO_BYTES = 200 * 1024;
+
+function sanitizeDonorPhoto(photo) {
+  if (typeof photo !== 'string') return '';
+  const trimmed = photo.trim();
+  if (!trimmed || trimmed.length > MAX_DONOR_PHOTO_BYTES) return '';
+  if (ALLOWED_PHOTO_DATA_RE.test(trimmed)) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') return parsed.href;
+  } catch {
+    // invalid URL
+  }
+  return '';
+}
+
 function getShortCause(cause = 'General') {
   return String(cause).split(/[-–(]/)[0].trim().slice(0, 18) || 'General';
 }
@@ -24,6 +41,7 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
     <div className="flex items-center gap-5 pr-5 flex-shrink-0 py-2">
       {donors.map((d, idx) => {
         const isNewest = idx === 0;
+        const safePhoto = sanitizeDonorPhoto(d.photo);
         return (
           <div
             key={`${keyPrefix}-${d.id || d.created_at || idx}`}
@@ -35,9 +53,9 @@ export default function LiveDonorReel({ donors = [], onOpenDonation }) {
               style={{ animationDelay: `${(idx * 0.4).toFixed(2)}s` }}
             >
               <div className="w-full h-full rounded-full overflow-hidden border-2 border-white bg-[#0d261c] flex items-center justify-center font-extrabold text-accent-sprout text-xs flex-shrink-0">
-                {d.photo ? (
+                {safePhoto ? (
                   <img
-                    src={d.photo}
+                    src={safePhoto}
                     alt={d.name || 'Donor'}
                     width="48"
                     height="48"

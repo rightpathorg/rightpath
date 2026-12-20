@@ -1,10 +1,25 @@
 ﻿# RightPath NGO - Upload Assets to Supabase Storage
 param(
-    [string]$BucketName = "website-assets"
+    [string]$BucketName = "website-assets",
+    [string]$SupabaseUrl = $env:SUPABASE_URL,
+    [string]$ApiKey = $(if ($env:SUPABASE_SERVICE_ROLE_KEY) { $env:SUPABASE_SERVICE_ROLE_KEY } else { $env:SUPABASE_ANON_KEY })
 )
 
-$supabaseUrl = "https://dmzvozhodrwnkzhozaxo.supabase.co"
-$anonKey = "sb_publishable_AozZd9UnXpP3KpvL1XDDGQ_izvAUe7x"
+if ($BucketName -notmatch '^[a-zA-Z0-9_-]+$') {
+    Write-Error "Invalid BucketName. Only letters, numbers, hyphens, and underscores are allowed."
+    exit 1
+}
+
+if (-not $SupabaseUrl -or -not $SupabaseUrl.StartsWith("https://")) {
+    Write-Error "Set SUPABASE_URL environment variable (must start with https://) or pass -SupabaseUrl."
+    exit 1
+}
+
+if (-not $ApiKey) {
+    Write-Error "Set SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY environment variable, or pass -ApiKey."
+    exit 1
+}
+
 $assetsDir = "D:\rightpath web\assets\images"
 
 Write-Host "🚀 Starting image upload to Supabase Storage bucket: $BucketName" -ForegroundColor Cyan
@@ -26,8 +41,8 @@ foreach ($img in $images) {
     }
 
     $headers = @{
-        "apikey" = $anonKey
-        "Authorization" = "Bearer $anonKey"
+        "apikey" = $ApiKey
+        "Authorization" = "Bearer $ApiKey"
         "x-upsert" = "true"
     }
 

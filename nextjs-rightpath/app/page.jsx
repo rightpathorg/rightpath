@@ -20,6 +20,33 @@ const DONOR_DISPLAY_MS = DONOR_DISPLAY_DAYS * 24 * 60 * 60 * 1000;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://dmzvozhodrwnkzhozaxo.supabase.co';
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_AozZd9UnXpP3KpvL1XDDGQ_izvAUe7x';
 
+const ALLOWED_PHOTO_DATA_RE = /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/;
+const MAX_DONOR_PHOTO_BYTES = 200 * 1024;
+
+function sanitizeDonorPhoto(photo) {
+  if (typeof photo !== 'string') return null;
+  const trimmed = photo.trim();
+  if (!trimmed || trimmed.length > MAX_DONOR_PHOTO_BYTES) return null;
+  if (ALLOWED_PHOTO_DATA_RE.test(trimmed)) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') return parsed.href;
+  } catch {
+    // invalid URL
+  }
+  return null;
+}
+
+function sanitizeText(val, maxLen = 100) {
+  return String(val || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+}
+
+function sanitizeAmount(val, fallback = 500) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(10000000, Math.max(50, Math.round(num)));
+}
+
 function filterRecentDonors(list) {
   if (!Array.isArray(list)) return [];
   const cutoff = Date.now() - DONOR_DISPLAY_MS;
@@ -85,10 +112,10 @@ export default function Home() {
         const mapped = filterRecentDonors(
           rows.map((row) => ({
             id: row.id || row.created_at,
-            name: row.donor_name || 'Kind Supporter',
-            photo: row.donor_photo || null,
-            amount: Number(row.amount) || 0,
-            cause: row.cause || 'General',
+            name: sanitizeText(row.donor_name, 100) || 'Kind Supporter',
+            photo: sanitizeDonorPhoto(row.donor_photo),
+            amount: sanitizeAmount(row.amount, 0),
+            cause: sanitizeText(row.cause, 80) || 'General',
             created_at: row.created_at,
           }))
         );
@@ -118,10 +145,10 @@ export default function Home() {
   const handleDonationComplete = useCallback(async (donation) => {
     const newEntry = {
       id: `local-${Date.now()}`,
-      name: donation.name || 'Kind Supporter',
-      photo: donation.photo || null,
-      amount: Number(donation.amount) || 1200,
-      cause: donation.cause || 'General',
+      name: sanitizeText(donation.name, 100) || 'Kind Supporter',
+      photo: sanitizeDonorPhoto(donation.photo),
+      amount: sanitizeAmount(donation.amount, 500),
+      cause: sanitizeText(donation.cause, 80) || 'General',
       created_at: donation.created_at || new Date().toISOString(),
     };
 
@@ -145,10 +172,10 @@ export default function Home() {
           },
           body: JSON.stringify({
             donor_name: newEntry.name,
-            donor_email: donation.email || null,
+            donor_email: donation.email ? sanitizeText(donation.email, 120) : null,
             donor_photo: newEntry.photo || null,
             amount: newEntry.amount,
-            frequency: donation.frequency || 'one-time',
+            frequency: donation.frequency === 'monthly' ? 'monthly' : 'one-time',
             cause: newEntry.cause,
             created_at: newEntry.created_at,
           }),
