@@ -73,18 +73,28 @@ window.RightPathSupabase = {
       return { success: false, offline: true };
     }
     const frequency = record.frequency === 'monthly' ? 'monthly' : 'one-time';
-    const { data, error } = await client.from('donations').insert([{
+    const baseRow = {
       donor_name: sanitizeField(record.name, 100) || 'Anonymous',
       donor_email: record.email ? sanitizeField(record.email, 120) : null,
-      donor_phone: record.phone ? sanitizeField(record.phone, 20) : null,
-      donor_pincode: record.pincode ? sanitizeField(record.pincode, 10) : null,
-      donor_address: record.address ? sanitizeField(record.address, 250) : null,
-      donor_state: record.state ? sanitizeField(record.state, 60) : null,
       amount: sanitizeAmount(record.amount),
       frequency,
       cause: sanitizeField(record.cause, 80) || 'General',
       created_at: new Date().toISOString()
-    }]);
+    };
+    const fullRow = {
+      ...baseRow,
+      donor_phone: record.phone ? sanitizeField(record.phone, 20) : null,
+      donor_pincode: record.pincode ? sanitizeField(record.pincode, 10) : null,
+      donor_address: record.address ? sanitizeField(record.address, 250) : null,
+      donor_state: record.state ? sanitizeField(record.state, 60) : null
+    };
+    let { data, error } = await client.from('donations').insert([fullRow]);
+    if (error && /PGRST204|42703|does not exist|schema cache/i.test(`${error.code || ''} ${error.message || ''}`)) {
+      console.warn('Supabase donations table missing new address/phone columns; retrying with core fields.', error.message);
+      const retry = await client.from('donations').insert([baseRow]);
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) throw error;
     return { success: true, data };
   },

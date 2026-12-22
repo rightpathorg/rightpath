@@ -124,8 +124,21 @@ export default function Home() {
             created_at: row.created_at,
           }))
         );
-        setLiveDonors(mapped);
-        saveLocalDonors(mapped);
+        setLiveDonors((prev) => {
+          // Keep very recent local entries (last 30s) until Supabase returns them, preventing flicker
+          const recentCutoff = Date.now() - 30 * 1000;
+          const pendingLocals = prev.filter((item) => {
+            if (!String(item?.id || '').startsWith('local-')) return false;
+            const ts = new Date(item.created_at).getTime();
+            if (!Number.isFinite(ts) || ts < recentCutoff) return false;
+            return !mapped.some(
+              (r) => r.name === item.name && r.amount === item.amount && Math.abs(new Date(r.created_at).getTime() - ts) < 60000
+            );
+          });
+          const merged = filterRecentDonors([...pendingLocals, ...mapped]).slice(0, MAX_DONORS);
+          saveLocalDonors(merged);
+          return merged;
+        });
       }
     } catch {
       // Silently prune expired local items if Supabase is temporarily unreachable
@@ -179,31 +192,55 @@ export default function Home() {
 
     // Persist to Supabase REST API if configured & reachable
     if (SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_URL.includes('YOUR_PROJECT_ID')) {
+      const headers = {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        Prefer: 'return=minimal',
+      };
+      const basePayload = {
+        donor_name: newEntry.name,
+        donor_email: donation.email ? sanitizeText(donation.email, 120) : null,
+        donor_photo: newEntry.photo || null,
+        amount: newEntry.amount,
+        frequency: donation.frequency === 'monthly' ? 'monthly' : 'one-time',
+        cause: newEntry.cause,
+        created_at: newEntry.created_at,
+      };
+      const fullPayload = {
+        ...basePayload,
+        donor_phone: donation.phone ? sanitizeText(donation.phone, 20) : null,
+        donor_pincode: donation.pincode ? sanitizeText(donation.pincode, 10) : null,
+        donor_address: donation.address ? sanitizeText(donation.address, 250) : null,
+        donor_state: donation.state ? sanitizeText(donation.state, 60) : null,
+      };
+
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/donations`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/donations`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            Prefer: 'return=minimal',
-          },
-          body: JSON.stringify({
-            donor_name: newEntry.name,
-            donor_email: donation.email ? sanitizeText(donation.email, 120) : null,
-            donor_phone: donation.phone ? sanitizeText(donation.phone, 20) : null,
-            donor_pincode: donation.pincode ? sanitizeText(donation.pincode, 10) : null,
-            donor_address: donation.address ? sanitizeText(donation.address, 250) : null,
-            donor_state: donation.state ? sanitizeText(donation.state, 60) : null,
-            donor_photo: newEntry.photo || null,
-            amount: newEntry.amount,
-            frequency: donation.frequency === 'monthly' ? 'monthly' : 'one-time',
-            cause: newEntry.cause,
-            created_at: newEntry.created_at,
-          }),
+          headers,
+          body: JSON.stringify(fullPayload),
         });
-      } catch {
-        // Already updated locally in Live Donor Reel
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          // If new donor detail columns are not yet added in Supabase (PGRST204 / 42703),
+          // retry with the core columns so the donation still persists on the Live Donor Reel.
+          if (res.status === 400 && /PGRST204|42703|does not exist|schema cache/i.test(errText)) {
+            console.warn('Supabase donations table missing new address/phone columns; retrying with core fields.', errText);
+            const fallbackRes = await fetch(`${SUPABASE_URL}/rest/v1/donations`, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify(basePayload),
+            });
+            if (!fallbackRes.ok) {
+              console.warn('Supabase fallback donation insert failed:', fallbackRes.status, await fallbackRes.text().catch(() => ''));
+            }
+          } else {
+            console.warn('Supabase donation insert failed:', res.status, errText);
+          }
+        }
+      } catch (err) {
+        console.warn('Supabase donation network notice:', err);
       }
     }
   }, []);
