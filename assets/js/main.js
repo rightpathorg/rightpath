@@ -998,7 +998,7 @@ function closeDonationModal() {
     donationCloseTimer = null;
     const thankYouOpen = !document.getElementById('thankYouModal')?.classList.contains('hidden');
     if (!thankYouOpen) document.body.style.overflow = '';
-  }, 190);
+  }, 240);
 }
 
 function getPresetButtonAmount(btn) {
@@ -1312,7 +1312,7 @@ function closeThankYouModal() {
     if (card) card.classList.remove('modal-card-exit');
     thankYouCloseTimer = null;
     document.body.style.overflow = '';
-  }, 190);
+  }, 240);
 }
 
 window.openThankYouModal = openThankYouModal;

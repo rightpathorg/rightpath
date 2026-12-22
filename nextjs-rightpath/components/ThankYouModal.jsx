@@ -36,7 +36,7 @@ export default function ThankYouModal({ isOpen, onClose, details }) {
     >
       <div className="modal-card-enter relative w-full max-w-md my-auto">
         <div className="donation-ambient-halo" aria-hidden="true" />
-        <div className="bg-white rounded-3xl shadow-2xl border border-border-subtle overflow-hidden relative">
+        <div className="modal-sheen-card bg-white rounded-3xl shadow-2xl border border-border-subtle overflow-hidden relative">
           {/* Tricolor top accent bar */}
           <div
             className="w-full"

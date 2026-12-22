@@ -1213,79 +1213,164 @@ footer {
 }
 
 /* ==========================================================================
-   Modal Entrance & Exit Animations (Donation + Thank You Popups)
+   Modal Cinematic 3D Entrance, Light-Sweep Sheen & Exit Animations
    ========================================================================== */
 @keyframes modalBackdropIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
 }
 
 @keyframes modalBackdropOut {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  0% {
+    opacity: 1;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  100% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
 }
 
-@keyframes modalCardPopIn {
+@keyframes modalCard3DIn {
   0% {
     opacity: 0;
-    transform: translateY(28px) scale(0.91);
+    transform: perspective(1200px) translateY(58px) scale(0.8) rotateX(16deg);
+    filter: blur(8px);
   }
-  65% {
+  58% {
     opacity: 1;
-    transform: translateY(-4px) scale(1.015);
+    transform: perspective(1200px) translateY(-8px) scale(1.02) rotateX(-2deg);
+    filter: blur(0px);
+  }
+  82% {
+    transform: perspective(1200px) translateY(2px) scale(0.995) rotateX(0.5deg);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: perspective(1200px) translateY(0) scale(1) rotateX(0deg);
+    filter: blur(0px);
   }
 }
 
-@keyframes modalCardPopOut {
-  from {
+@keyframes modalCard3DOut {
+  0% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: perspective(1200px) translateY(0) scale(1) rotateX(0deg);
+    filter: blur(0px);
   }
-  to {
+  100% {
     opacity: 0;
-    transform: translateY(18px) scale(0.95);
+    transform: perspective(1200px) translateY(34px) scale(0.86) rotateX(-10deg);
+    filter: blur(5px);
   }
 }
 
-@keyframes modalBadgeBounce {
+@keyframes modalGlowBloom {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 12px 30px rgba(0, 0, 0, 0.25);
+  }
+  45% {
+    box-shadow: 0 0 0 6px rgba(183, 217, 167, 0.45), 0 0 42px rgba(16, 185, 129, 0.45), 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(183, 217, 167, 0), 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@keyframes modalLightSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes modalBadgeSpinPop {
   0% {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.25) rotate(-28deg);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
   }
-  60% {
+  52% {
     opacity: 1;
-    transform: scale(1.1);
+    transform: scale(1.14) rotate(8deg);
+    box-shadow: 0 0 0 16px rgba(16, 185, 129, 0);
+  }
+  78% {
+    transform: scale(0.96) rotate(-3deg);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1) rotate(0deg);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
   }
 }
 
 .modal-backdrop-enter {
-  animation: modalBackdropIn 0.25s ease-out both;
+  animation: modalBackdropIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .modal-backdrop-exit {
-  animation: modalBackdropOut 0.2s ease-in both;
+  animation: modalBackdropOut 0.24s ease-in both;
 }
 
 .modal-card-enter {
-  animation: modalCardPopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
+  animation: modalCard3DIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: center 75%;
+  will-change: transform, opacity, filter;
 }
 
 .modal-card-exit {
-  animation: modalCardPopOut 0.2s ease-in both;
-  will-change: transform, opacity;
+  animation: modalCard3DOut 0.24s ease-in both;
+  transform-origin: center 75%;
+  will-change: transform, opacity, filter;
+}
+
+.modal-card-enter .modal-sheen-card {
+  position: relative;
+  overflow: hidden;
+  animation: modalGlowBloom 0.9s ease-out 0.12s both;
+}
+
+.modal-card-enter.modal-sheen-card {
+  position: relative;
+  overflow: hidden;
+  animation: modalCard3DIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) both, modalGlowBloom 0.9s ease-out 0.12s both;
+}
+
+.modal-card-enter .modal-sheen-card::after,
+.modal-card-enter.modal-sheen-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.52) 50%, transparent 100%);
+  transform: translateX(-140%) skewX(-22deg);
+  animation: modalLightSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  pointer-events: none;
+  z-index: 40;
 }
 
 .modal-badge-pop {
-  animation: modalBadgeBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.14s both;
+  animation: modalBadgeSpinPop 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) 0.16s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1293,8 +1378,13 @@ footer {
   .modal-backdrop-exit,
   .modal-card-enter,
   .modal-card-exit,
-  .modal-badge-pop {
+  .modal-badge-pop,
+  .modal-card-enter .modal-sheen-card,
+  .modal-card-enter.modal-sheen-card,
+  .modal-card-enter .modal-sheen-card::after,
+  .modal-card-enter.modal-sheen-card::after {
     animation: none !important;
+    filter: none !important;
   }
 }
 

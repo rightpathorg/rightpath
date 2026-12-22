@@ -187,7 +187,7 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
       <div className="modal-card-enter relative w-full max-w-xl my-auto sm:my-8 max-h-[96vh] sm:max-h-[90vh] flex flex-col">
         <div className="donation-ambient-halo" aria-hidden="true" />
         <div className="donation-glow-wrapper flex flex-col max-h-full">
-          <div className="bg-white rounded-[1.65rem] overflow-hidden shadow-2xl border border-border-subtle flex flex-col max-h-[94vh] sm:max-h-[85vh]">
+          <div className="modal-sheen-card bg-white rounded-[1.65rem] overflow-hidden shadow-2xl border border-border-subtle flex flex-col max-h-[94vh] sm:max-h-[85vh]">
             
             {/* Sticky Header with Always-Visible Close (X) Button */}
             <div className="sticky top-0 z-30 bg-primary text-white px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between shadow-md">
