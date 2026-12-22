@@ -1104,6 +1104,14 @@ function initDonationSystem() {
     if (e.key === 'Escape') closeDonationModal();
   });
 
+  // Digits-only enforcement for mobile number and PIN code
+  document.getElementById('modalDonorPhone')?.addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });
+  document.getElementById('modalDonorPincode')?.addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+  });
+
   // Handle Form Submission with confetti celebration
   const modalForm = document.getElementById('popupDonationForm');
   if (modalForm) {
@@ -1117,7 +1125,10 @@ function initDonationSystem() {
         // Record donation in Supabase database
         const donorName = sanitizeDonorText(document.getElementById('modalDonorName')?.value, 100) || 'Anonymous';
         const donorEmail = sanitizeDonorText(document.getElementById('modalDonorEmail')?.value, 120) || null;
-        const donorPhone = sanitizeDonorText(document.getElementById('modalDonorPhone')?.value, 20) || null;
+        const donorPhone = String(document.getElementById('modalDonorPhone')?.value || '').replace(/\D/g, '').slice(0, 10) || null;
+        const donorPincode = String(document.getElementById('modalDonorPincode')?.value || '').replace(/\D/g, '').slice(0, 6) || null;
+        const donorAddress = sanitizeDonorText(document.getElementById('modalDonorAddress')?.value, 250) || null;
+        const donorState = sanitizeDonorText(document.getElementById('modalDonorState')?.value, 60) || null;
         const donorPan = sanitizeDonorText(document.getElementById('modalDonorPan')?.value, 15) || null;
         const cause = sanitizeDonorText(document.getElementById('modalProgramSelect')?.value, 80) || 'General Corpus';
         const safeAmount = sanitizeDonationAmount(globalSelectedAmount, 500);
@@ -1141,12 +1152,20 @@ function initDonationSystem() {
             name: donorName,
             email: donorEmail,
             phone: donorPhone,
+            pincode: donorPincode,
+            address: donorAddress,
+            state: donorState,
             pan: donorPan,
             amount: safeAmount,
             cause: cause,
             frequency: 'one-time'
           }).catch((err) => console.warn('Supabase donation record notice:', err));
         }
+
+        ['modalDonorName', 'modalDonorEmail', 'modalDonorPhone', 'modalDonorPincode', 'modalDonorAddress', 'modalDonorState'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
 
         setTimeout(() => {
           submitBtn.disabled = false;

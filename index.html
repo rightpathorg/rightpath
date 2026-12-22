@@ -1122,14 +1122,75 @@
         </div>
 
         <!-- Donor Information -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div>
-            <label class="block text-xs font-bold text-on-surface mb-1">Full Name *</label>
-            <input type="text" id="modalDonorName" required maxlength="100" placeholder="e.g. Ananya Sen" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
+        <div class="space-y-3 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="modalDonorName" class="block text-xs font-bold text-on-surface mb-1">Full Name *</label>
+              <input type="text" id="modalDonorName" required maxlength="100" placeholder="e.g. Ananya Sen" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
+            </div>
+            <div>
+              <label for="modalDonorEmail" class="block text-xs font-bold text-on-surface mb-1">Email Address (Optional)</label>
+              <input type="email" id="modalDonorEmail" maxlength="120" placeholder="ananya@example.com" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
+            </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="modalDonorPhone" class="block text-xs font-bold text-on-surface mb-1">Mobile Number *</label>
+              <input type="tel" id="modalDonorPhone" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Enter a valid 10-digit mobile number" placeholder="e.g. 9876543210" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
+            </div>
+            <div>
+              <label for="modalDonorPincode" class="block text-xs font-bold text-on-surface mb-1">PIN Code *</label>
+              <input type="text" id="modalDonorPincode" required inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" title="Enter a valid 6-digit Indian PIN code" placeholder="e.g. 110001" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
+            </div>
+          </div>
+
           <div>
-            <label class="block text-xs font-bold text-on-surface mb-1">Email Address (Optional)</label>
-            <input type="email" id="modalDonorEmail" maxlength="120" placeholder="ananya@example.com" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary">
+            <label for="modalDonorAddress" class="block text-xs font-bold text-on-surface mb-1">Full Address *</label>
+            <textarea id="modalDonorAddress" required rows="2" maxlength="250" placeholder="House/Flat No., Street, Area, Landmark" style="resize: none;" class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"></textarea>
+          </div>
+
+          <div>
+            <label for="modalDonorState" class="block text-xs font-bold text-on-surface mb-1">State / UT *</label>
+            <select id="modalDonorState" required class="w-full bg-surface-pale border border-border-subtle rounded-xl px-3.5 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary font-medium">
+              <option value="">Select State / UT</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+              <option value="Assam">Assam</option>
+              <option value="Bihar">Bihar</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Goa">Goa</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Himachal Pradesh">Himachal Pradesh</option>
+              <option value="Jharkhand">Jharkhand</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Manipur">Manipur</option>
+              <option value="Meghalaya">Meghalaya</option>
+              <option value="Mizoram">Mizoram</option>
+              <option value="Nagaland">Nagaland</option>
+              <option value="Odisha">Odisha</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Sikkim">Sikkim</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Tripura">Tripura</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Uttarakhand">Uttarakhand</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+              <option value="Chandigarh">Chandigarh</option>
+              <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+              <option value="Ladakh">Ladakh</option>
+              <option value="Lakshadweep">Lakshadweep</option>
+              <option value="Puducherry">Puducherry</option>
+            </select>
           </div>
         </div>
 
@@ -1491,9 +1552,9 @@
   </div>
 
   <!-- Supabase Integration (Lazy-loads SDK on form submit) -->
-  <script defer src="assets/js/supabase.js?v=3.4"></script>
+  <script defer src="assets/js/supabase.js?v=3.5"></script>
 
   <!-- Main JavaScript File -->
-  <script defer src="assets/js/main.js?v=3.9"></script>
+  <script defer src="assets/js/main.js?v=4.0"></script>
 </body>
 </html>

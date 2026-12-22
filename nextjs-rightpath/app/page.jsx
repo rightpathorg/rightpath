@@ -173,6 +173,10 @@ export default function Home() {
           body: JSON.stringify({
             donor_name: newEntry.name,
             donor_email: donation.email ? sanitizeText(donation.email, 120) : null,
+            donor_phone: donation.phone ? sanitizeText(donation.phone, 20) : null,
+            donor_pincode: donation.pincode ? sanitizeText(donation.pincode, 10) : null,
+            donor_address: donation.address ? sanitizeText(donation.address, 250) : null,
+            donor_state: donation.state ? sanitizeText(donation.state, 60) : null,
             donor_photo: newEntry.photo || null,
             amount: newEntry.amount,
             frequency: donation.frequency === 'monthly' ? 'monthly' : 'one-time',

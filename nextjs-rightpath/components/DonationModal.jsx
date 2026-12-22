@@ -31,6 +31,45 @@ function compressImageToAvatar(file) {
   });
 }
 
+const INDIAN_STATES = [
+  'Andhra Pradesh',
+  'Arunachal Pradesh',
+  'Assam',
+  'Bihar',
+  'Chhattisgarh',
+  'Goa',
+  'Gujarat',
+  'Haryana',
+  'Himachal Pradesh',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Manipur',
+  'Meghalaya',
+  'Mizoram',
+  'Nagaland',
+  'Odisha',
+  'Punjab',
+  'Rajasthan',
+  'Sikkim',
+  'Tamil Nadu',
+  'Telangana',
+  'Tripura',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
+  'Andaman and Nicobar Islands',
+  'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi',
+  'Jammu and Kashmir',
+  'Ladakh',
+  'Lakshadweep',
+  'Puducherry',
+];
+
 export default function DonationModal({ isOpen, onClose, onDonationComplete, defaultAmount = 1200, defaultCause = '' }) {
   const [frequency, setFrequency] = useState('one-time');
   const [amount, setAmount] = useState(defaultAmount);
@@ -38,6 +77,10 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
   const [cause, setCause] = useState(defaultCause || 'General Corpus - Immediate Need');
   const [donorName, setDonorName] = useState('');
   const [donorEmail, setDonorEmail] = useState('');
+  const [donorPhone, setDonorPhone] = useState('');
+  const [donorPincode, setDonorPincode] = useState('');
+  const [donorAddress, setDonorAddress] = useState('');
+  const [donorState, setDonorState] = useState('');
   const [donorPhoto, setDonorPhoto] = useState('');
   const [photoError, setPhotoError] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -99,12 +142,20 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
     e.preventDefault();
     const cleanName = donorName.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 100) || 'Kind Supporter';
     const cleanEmail = donorEmail.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 120) || null;
+    const cleanPhone = donorPhone.replace(/\D/g, '').slice(0, 10) || null;
+    const cleanPincode = donorPincode.replace(/\D/g, '').slice(0, 6) || null;
+    const cleanAddress = donorAddress.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 250) || null;
+    const cleanState = donorState.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 60) || null;
     const rawAmt = Number(amount);
     const safeAmount = Number.isFinite(rawAmt) ? Math.min(10000000, Math.max(50, Math.round(rawAmt))) : 500;
     if (typeof onDonationComplete === 'function') {
       onDonationComplete({
         name: cleanName,
         email: cleanEmail,
+        phone: cleanPhone,
+        pincode: cleanPincode,
+        address: cleanAddress,
+        state: cleanState,
         photo: donorPhoto || null,
         amount: safeAmount,
         cause: String(cause || 'General').slice(0, 80),
@@ -115,6 +166,10 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
     setSubmitted(true);
     setDonorName('');
     setDonorEmail('');
+    setDonorPhone('');
+    setDonorPincode('');
+    setDonorAddress('');
+    setDonorState('');
     setDonorPhoto('');
     setPhotoError('');
     setTimeout(() => {
@@ -246,29 +301,92 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
               </div>
 
               {/* Donor Fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div className="space-y-2.5 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface mb-0.5">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={100}
+                      value={donorName}
+                      onChange={(e) => setDonorName(e.target.value)}
+                      placeholder="e.g. Ananya Sen"
+                      className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface mb-0.5">Email Address (Optional)</label>
+                    <input
+                      type="email"
+                      maxLength={120}
+                      value={donorEmail}
+                      onChange={(e) => setDonorEmail(e.target.value)}
+                      placeholder="ananya@example.com"
+                      className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface mb-0.5">Mobile Number *</label>
+                    <input
+                      type="tel"
+                      required
+                      inputMode="numeric"
+                      maxLength={10}
+                      pattern="[0-9]{10}"
+                      title="Enter a valid 10-digit mobile number"
+                      value={donorPhone}
+                      onChange={(e) => setDonorPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="e.g. 9876543210"
+                      className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface mb-0.5">PIN Code *</label>
+                    <input
+                      type="text"
+                      required
+                      inputMode="numeric"
+                      maxLength={6}
+                      pattern="[1-9][0-9]{5}"
+                      title="Enter a valid 6-digit Indian PIN code"
+                      value={donorPincode}
+                      onChange={(e) => setDonorPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="e.g. 110001"
+                      className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
                 <div>
-                  <label className="block text-xs font-bold text-on-surface mb-0.5">Full Name *</label>
-                  <input
-                    type="text"
+                  <label className="block text-xs font-bold text-on-surface mb-0.5">Full Address *</label>
+                  <textarea
                     required
-                    maxLength={100}
-                    value={donorName}
-                    onChange={(e) => setDonorName(e.target.value)}
-                    placeholder="e.g. Ananya Sen"
-                    className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                    rows={2}
+                    maxLength={250}
+                    value={donorAddress}
+                    onChange={(e) => setDonorAddress(e.target.value)}
+                    placeholder="House/Flat No., Street, Area, Landmark"
+                    className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary resize-none"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-bold text-on-surface mb-0.5">Email Address (Optional)</label>
-                  <input
-                    type="email"
-                    maxLength={120}
-                    value={donorEmail}
-                    onChange={(e) => setDonorEmail(e.target.value)}
-                    placeholder="ananya@example.com"
-                    className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
-                  />
+                  <label className="block text-xs font-bold text-on-surface mb-0.5">State / UT *</label>
+                  <select
+                    required
+                    value={donorState}
+                    onChange={(e) => setDonorState(e.target.value)}
+                    className="w-full bg-surface-pale border border-border-subtle rounded-xl px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary font-medium"
+                  >
+                    <option value="">Select State / UT</option>
+                    {INDIAN_STATES.map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
