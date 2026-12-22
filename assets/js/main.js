@@ -942,11 +942,25 @@ function initMobileNav() {
    ========================================================================== */
 let globalSelectedAmount = 500;
 
+let donationCloseTimer = null;
+let thankYouCloseTimer = null;
+
 function openDonationModal(presetAmount, presetCause) {
   const modal = document.getElementById('donationModal');
+  const card = document.getElementById('donationModalCard');
   if (!modal) return;
 
-  modal.classList.remove('hidden');
+  if (donationCloseTimer) {
+    clearTimeout(donationCloseTimer);
+    donationCloseTimer = null;
+  }
+
+  modal.classList.remove('hidden', 'modal-backdrop-exit', 'modal-backdrop-enter');
+  if (card) card.classList.remove('modal-card-exit', 'modal-card-enter');
+  // Force reflow so repeat opens always replay the entrance animation
+  void modal.offsetWidth;
+  modal.classList.add('modal-backdrop-enter');
+  if (card) card.classList.add('modal-card-enter');
   document.body.style.overflow = 'hidden';
 
   setModalAmount(presetAmount || globalSelectedAmount || 500);
@@ -966,10 +980,25 @@ function openDonationModal(presetAmount, presetCause) {
 
 function closeDonationModal() {
   const modal = document.getElementById('donationModal');
-  if (modal) {
-    modal.classList.add('hidden');
-    document.body.style.overflow = '';
+  const card = document.getElementById('donationModalCard');
+  if (!modal || modal.classList.contains('hidden')) return;
+
+  modal.classList.remove('modal-backdrop-enter');
+  modal.classList.add('modal-backdrop-exit');
+  if (card) {
+    card.classList.remove('modal-card-enter');
+    card.classList.add('modal-card-exit');
   }
+
+  if (donationCloseTimer) clearTimeout(donationCloseTimer);
+  donationCloseTimer = setTimeout(() => {
+    modal.classList.add('hidden');
+    modal.classList.remove('modal-backdrop-exit');
+    if (card) card.classList.remove('modal-card-exit');
+    donationCloseTimer = null;
+    const thankYouOpen = !document.getElementById('thankYouModal')?.classList.contains('hidden');
+    if (!thankYouOpen) document.body.style.overflow = '';
+  }, 190);
 }
 
 function getPresetButtonAmount(btn) {
@@ -1230,7 +1259,14 @@ function initDonationSystem() {
    ========================================================================== */
 function openThankYouModal({ name = 'Kind Supporter', amount = 500, cause = 'General Corpus' } = {}) {
   const modal = document.getElementById('thankYouModal');
+  const card = document.getElementById('thankYouModalCard');
+  const badge = document.getElementById('thankYouBadge');
   if (!modal) return;
+
+  if (thankYouCloseTimer) {
+    clearTimeout(thankYouCloseTimer);
+    thankYouCloseTimer = null;
+  }
 
   const safeName = sanitizeDonorText(name, 100) || 'Kind Supporter';
   const safeCause = sanitizeDonorText(cause, 80) || 'General Corpus';
@@ -1247,16 +1283,36 @@ function openThankYouModal({ name = 'Kind Supporter', amount = 500, cause = 'Gen
   if (causeEl) causeEl.textContent = safeCause;
   if (refEl) refEl.textContent = refId;
 
-  modal.classList.remove('hidden');
+  modal.classList.remove('hidden', 'modal-backdrop-exit', 'modal-backdrop-enter');
+  if (card) card.classList.remove('modal-card-exit', 'modal-card-enter');
+  if (badge) badge.classList.remove('modal-badge-pop');
+  void modal.offsetWidth;
+  modal.classList.add('modal-backdrop-enter');
+  if (card) card.classList.add('modal-card-enter');
+  if (badge) badge.classList.add('modal-badge-pop');
   document.body.style.overflow = 'hidden';
 }
 
 function closeThankYouModal() {
   const modal = document.getElementById('thankYouModal');
-  if (modal) {
-    modal.classList.add('hidden');
-    document.body.style.overflow = '';
+  const card = document.getElementById('thankYouModalCard');
+  if (!modal || modal.classList.contains('hidden')) return;
+
+  modal.classList.remove('modal-backdrop-enter');
+  modal.classList.add('modal-backdrop-exit');
+  if (card) {
+    card.classList.remove('modal-card-enter');
+    card.classList.add('modal-card-exit');
   }
+
+  if (thankYouCloseTimer) clearTimeout(thankYouCloseTimer);
+  thankYouCloseTimer = setTimeout(() => {
+    modal.classList.add('hidden');
+    modal.classList.remove('modal-backdrop-exit');
+    if (card) card.classList.remove('modal-card-exit');
+    thankYouCloseTimer = null;
+    document.body.style.overflow = '';
+  }, 190);
 }
 
 window.openThankYouModal = openThankYouModal;

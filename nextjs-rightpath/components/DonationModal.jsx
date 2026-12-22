@@ -177,14 +177,14 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-start sm:justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-md overflow-y-auto"
+      className="modal-backdrop-enter fixed inset-0 z-[100] flex flex-col items-center justify-start sm:justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-xl my-auto sm:my-8 max-h-[96vh] sm:max-h-[90vh] flex flex-col">
+      <div className="modal-card-enter relative w-full max-w-xl my-auto sm:my-8 max-h-[96vh] sm:max-h-[90vh] flex flex-col">
         <div className="donation-ambient-halo" aria-hidden="true" />
         <div className="donation-glow-wrapper flex flex-col max-h-full">
           <div className="bg-white rounded-[1.65rem] overflow-hidden shadow-2xl border border-border-subtle flex flex-col max-h-[94vh] sm:max-h-[85vh]">

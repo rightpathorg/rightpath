@@ -979,6 +979,92 @@ header.is-scrolled .navbar-island {
   100% { background-position: 200% 0%; }
 }
 
+/* ==========================================================================
+   Modal Entrance & Exit Animations (Donation + Thank You Popups)
+   ========================================================================== */
+@keyframes modalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modalCardPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.91);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalCardPopOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+}
+
+@keyframes modalBadgeBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-backdrop-enter {
+  animation: modalBackdropIn 0.25s ease-out both;
+}
+
+.modal-backdrop-exit {
+  animation: modalBackdropOut 0.2s ease-in both;
+}
+
+.modal-card-enter {
+  animation: modalCardPopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.modal-card-exit {
+  animation: modalCardPopOut 0.2s ease-in both;
+  will-change: transform, opacity;
+}
+
+.modal-badge-pop {
+  animation: modalBadgeBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.14s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop-enter,
+  .modal-backdrop-exit,
+  .modal-card-enter,
+  .modal-card-exit,
+  .modal-badge-pop {
+    animation: none !important;
+  }
+}
+
 /* Mobile Performance Optimization (<= 768px) */
 @media (max-width: 768px) {
   .navbar-island {

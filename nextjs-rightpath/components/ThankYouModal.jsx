@@ -26,7 +26,7 @@ export default function ThankYouModal({ isOpen, onClose, details }) {
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md overflow-y-auto"
+      className="modal-backdrop-enter fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="thankYouModalTitle"
@@ -34,7 +34,7 @@ export default function ThankYouModal({ isOpen, onClose, details }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-md my-auto">
+      <div className="modal-card-enter relative w-full max-w-md my-auto">
         <div className="donation-ambient-halo" aria-hidden="true" />
         <div className="bg-white rounded-3xl shadow-2xl border border-border-subtle overflow-hidden relative">
           {/* Tricolor top accent bar */}
@@ -60,7 +60,7 @@ export default function ThankYouModal({ isOpen, onClose, details }) {
           <div className="p-6 sm:p-7 text-center space-y-4">
             {/* Success Badge Icon */}
             <div
-              className="mx-auto rounded-full bg-surface-mint border-2 border-primary/20 flex items-center justify-center shadow-md"
+              className="modal-badge-pop mx-auto rounded-full bg-surface-mint border-2 border-primary/20 flex items-center justify-center shadow-md"
               style={{ width: '72px', height: '72px' }}
             >
               <span
