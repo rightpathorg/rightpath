@@ -73,9 +73,15 @@ window.RightPathSupabase = {
       return { success: false, offline: true };
     }
     const frequency = record.frequency === 'monthly' ? 'monthly' : 'one-time';
+    const rawEmail = record.email ? sanitizeField(record.email, 120) : '';
+    const safeEmail = rawEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail) ? rawEmail : null;
+    const rawPhone = record.phone ? String(record.phone).replace(/\D/g, '').slice(0, 10) : '';
+    const safePhone = /^\d{10}$/.test(rawPhone) ? rawPhone : null;
+    const rawPincode = record.pincode ? String(record.pincode).replace(/\D/g, '').slice(0, 6) : '';
+    const safePincode = /^[1-9]\d{5}$/.test(rawPincode) ? rawPincode : null;
     const baseRow = {
       donor_name: sanitizeField(record.name, 100) || 'Anonymous',
-      donor_email: record.email ? sanitizeField(record.email, 120) : null,
+      donor_email: safeEmail,
       amount: sanitizeAmount(record.amount),
       frequency,
       cause: sanitizeField(record.cause, 80) || 'General',
@@ -83,8 +89,8 @@ window.RightPathSupabase = {
     };
     const addressRow = {
       ...baseRow,
-      donor_phone: record.phone ? sanitizeField(record.phone, 20) : null,
-      donor_pincode: record.pincode ? sanitizeField(record.pincode, 10) : null,
+      donor_phone: safePhone,
+      donor_pincode: safePincode,
       donor_address: record.address ? sanitizeField(record.address, 250) : null,
       donor_state: record.state ? sanitizeField(record.state, 60) : null
     };

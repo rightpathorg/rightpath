@@ -76,7 +76,15 @@ function readLiveDonors() {
   try {
     const raw = localStorage.getItem(LIVE_DONORS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    const recent = filterRecentDonors(parsed);
+    const recent = filterRecentDonors(parsed)
+      .slice(0, 30)
+      .map((item) => ({
+        name: sanitizeDonorText(item.name, 100) || 'Kind Supporter',
+        photo: sanitizeDonorPhoto(item.photo) || null,
+        amount: sanitizeDonationAmount(item.amount, 500),
+        cause: sanitizeDonorText(item.cause, 80) || 'General',
+        created_at: item.created_at
+      }));
     if (Array.isArray(parsed) && recent.length !== parsed.length) {
       localStorage.setItem(LIVE_DONORS_KEY, JSON.stringify(recent));
     }
@@ -1192,9 +1200,12 @@ function initDonationSystem() {
 
         // Record donation in Supabase database
         const donorName = sanitizeDonorText(document.getElementById('modalDonorName')?.value, 100) || 'Anonymous';
-        const donorEmail = sanitizeDonorText(document.getElementById('modalDonorEmail')?.value, 120) || null;
-        const donorPhone = String(document.getElementById('modalDonorPhone')?.value || '').replace(/\D/g, '').slice(0, 10) || null;
-        const donorPincode = String(document.getElementById('modalDonorPincode')?.value || '').replace(/\D/g, '').slice(0, 6) || null;
+        const rawEmail = sanitizeDonorText(document.getElementById('modalDonorEmail')?.value, 120);
+        const donorEmail = rawEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail) ? rawEmail : null;
+        const rawPhone = String(document.getElementById('modalDonorPhone')?.value || '').replace(/\D/g, '').slice(0, 10);
+        const donorPhone = /^\d{10}$/.test(rawPhone) ? rawPhone : null;
+        const rawPincode = String(document.getElementById('modalDonorPincode')?.value || '').replace(/\D/g, '').slice(0, 6);
+        const donorPincode = /^[1-9]\d{5}$/.test(rawPincode) ? rawPincode : null;
         const donorAddress = sanitizeDonorText(document.getElementById('modalDonorAddress')?.value, 250) || null;
         const donorState = sanitizeDonorText(document.getElementById('modalDonorState')?.value, 60) || null;
         const donorPan = sanitizeDonorText(document.getElementById('modalDonorPan')?.value, 15) || null;
@@ -1309,7 +1320,15 @@ function openThankYouModal({ name = 'Kind Supporter', amount = 500, cause = 'Gen
   const safeName = sanitizeDonorText(name, 100) || 'Kind Supporter';
   const safeCause = sanitizeDonorText(cause, 80) || 'General Corpus';
   const safeAmount = sanitizeDonationAmount(amount, 500);
-  const refId = `RP-${new Date().getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`;
+  let refNum;
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    refNum = 100000 + (arr[0] % 900000);
+  } else {
+    refNum = Math.floor(100000 + Math.random() * 900000);
+  }
+  const refId = `RP-${new Date().getFullYear()}-${String(refNum)}`;
 
   const greetingEl = document.getElementById('thankYouDonorGreeting');
   const amountEl = document.getElementById('thankYouAmount');

@@ -1192,4 +1192,39 @@ header.is-scrolled .navbar-island {
     animation: none !important;
     display: none;
   }
+
+  /* Prevent iOS Safari auto-zoom on form input focus */
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Prevent fixed floating WhatsApp button from covering footer text */
+  footer {
+    padding-bottom: 5.5rem;
+  }
+}
+
+/* Compact navbar sizing on narrow phones (<= 420px) */
+@media (max-width: 420px) {
+  .navbar-island {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+    gap: 0.5rem;
+  }
+
+  .nav-brand-title {
+    font-size: 1.05rem !important;
+  }
+
+  .nav-donate-btn {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    gap: 0.3rem !important;
+    white-space: nowrap;
+  }
 }

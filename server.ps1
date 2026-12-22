@@ -63,6 +63,8 @@ $handlerScript = {
         $response.AddHeader("X-Content-Type-Options", "nosniff")
         $response.AddHeader("X-Frame-Options", "SAMEORIGIN")
         $response.AddHeader("Referrer-Policy", "strict-origin-when-cross-origin")
+        $response.AddHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
+        $response.AddHeader("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
 
         if ($filePath.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase) -and ($isBlockedDotPath -or $isBlockedExt)) {
             $response.StatusCode = 403

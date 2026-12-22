@@ -57,12 +57,39 @@ function filterRecentDonors(list) {
   });
 }
 
+function sanitizeEmail(val) {
+  const clean = sanitizeText(val, 120);
+  if (!clean) return null;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean) ? clean : null;
+}
+
+function generateReferenceId() {
+  let num;
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    num = 100000 + (arr[0] % 900000);
+  } else {
+    num = Math.floor(100000 + Math.random() * 900000);
+  }
+  return `RP-${new Date().getFullYear()}-${String(num)}`;
+}
+
 function readLocalDonors() {
   try {
     const raw = window.localStorage.getItem(LIVE_DONORS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return filterRecentDonors(parsed);
+    return filterRecentDonors(parsed)
+      .slice(0, MAX_DONORS)
+      .map((item) => ({
+        id: sanitizeText(item.id || item.created_at, 64) || `cached-${Date.now()}`,
+        name: sanitizeText(item.name, 100) || 'Kind Supporter',
+        photo: sanitizeDonorPhoto(item.photo),
+        amount: sanitizeAmount(item.amount, 500),
+        cause: sanitizeText(item.cause, 80) || 'General',
+        created_at: item.created_at,
+      }));
   } catch {
     return [];
   }
@@ -177,7 +204,7 @@ export default function Home() {
       created_at: donation.created_at || new Date().toISOString(),
     };
 
-    const refId = `RP-${new Date().getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`;
+    const refId = generateReferenceId();
 
     // Instantly update the Live Donor Reel UI only when donor opted in
     if (showOnReel) {
@@ -207,9 +234,11 @@ export default function Home() {
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         Prefer: 'return=minimal',
       };
+      const cleanPhone = donation.phone ? String(donation.phone).replace(/\D/g, '').slice(0, 10) : '';
+      const cleanPincode = donation.pincode ? String(donation.pincode).replace(/\D/g, '').slice(0, 6) : '';
       const basePayload = {
         donor_name: newEntry.name,
-        donor_email: donation.email ? sanitizeText(donation.email, 120) : null,
+        donor_email: sanitizeEmail(donation.email),
         donor_photo: newEntry.photo || null,
         amount: newEntry.amount,
         frequency: donation.frequency === 'monthly' ? 'monthly' : 'one-time',
@@ -218,8 +247,8 @@ export default function Home() {
       };
       const fullPayload = {
         ...basePayload,
-        donor_phone: donation.phone ? sanitizeText(donation.phone, 20) : null,
-        donor_pincode: donation.pincode ? sanitizeText(donation.pincode, 10) : null,
+        donor_phone: /^\d{10}$/.test(cleanPhone) ? cleanPhone : null,
+        donor_pincode: /^[1-9]\d{5}$/.test(cleanPincode) ? cleanPincode : null,
         donor_address: donation.address ? sanitizeText(donation.address, 250) : null,
         donor_state: donation.state ? sanitizeText(donation.state, 60) : null,
         show_on_reel: showOnReel,
