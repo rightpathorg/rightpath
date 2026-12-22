@@ -163,7 +163,6 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
         created_at: new Date().toISOString(),
       });
     }
-    setSubmitted(true);
     setDonorName('');
     setDonorEmail('');
     setDonorPhone('');
@@ -172,9 +171,8 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
     setDonorState('');
     setDonorPhoto('');
     setPhotoError('');
-    setTimeout(() => {
-      onClose();
-    }, 1800);
+    setSubmitted(true);
+    onClose();
   };
 
   return (

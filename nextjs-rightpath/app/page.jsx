@@ -9,6 +9,7 @@ import VerifiedImpact from '../components/VerifiedImpact';
 import Stories from '../components/Stories';
 import VolunteerSection from '../components/VolunteerSection';
 import DonationModal from '../components/DonationModal';
+import ThankYouModal from '../components/ThankYouModal';
 import AboutUsModal from '../components/AboutUsModal';
 import Footer from '../components/Footer';
 import FloatingWhatsApp from '../components/FloatingWhatsApp';
@@ -85,6 +86,10 @@ export default function Home() {
   });
 
   const [aboutUsModalOpen, setAboutUsModalOpen] = useState(false);
+  const [thankYouModalState, setThankYouModalState] = useState({
+    isOpen: false,
+    details: null,
+  });
 
   const fetchSupabaseDonors = useCallback(async () => {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || SUPABASE_URL.includes('YOUR_PROJECT_ID')) {
@@ -152,11 +157,24 @@ export default function Home() {
       created_at: donation.created_at || new Date().toISOString(),
     };
 
+    const refId = `RP-${new Date().getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`;
+
     // Instantly update the Live Donor Reel UI (keeping only last 15 days)
     setLiveDonors((prev) => {
       const updated = filterRecentDonors([newEntry, ...prev]).slice(0, MAX_DONORS);
       saveLocalDonors(updated);
       return updated;
+    });
+
+    // Open Thank You confirmation popup
+    setThankYouModalState({
+      isOpen: true,
+      details: {
+        name: newEntry.name,
+        amount: newEntry.amount,
+        cause: newEntry.cause,
+        referenceId: refId,
+      },
     });
 
     // Persist to Supabase REST API if configured & reachable
@@ -236,6 +254,12 @@ export default function Home() {
         onDonationComplete={handleDonationComplete}
         defaultAmount={donationModalState.amount}
         defaultCause={donationModalState.cause}
+      />
+
+      <ThankYouModal
+        isOpen={thankYouModalState.isOpen}
+        onClose={() => setThankYouModalState({ isOpen: false, details: null })}
+        details={thankYouModalState.details}
       />
     </>
   );

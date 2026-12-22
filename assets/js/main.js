@@ -1100,8 +1100,17 @@ function initDonationSystem() {
   document.getElementById('donationModal')?.addEventListener('click', function(e) {
     if (e.target === this) closeDonationModal();
   });
+  // Close thank you modal bindings
+  document.getElementById('closeThankYouModalBtn')?.addEventListener('click', closeThankYouModal);
+  document.getElementById('doneThankYouModalBtn')?.addEventListener('click', closeThankYouModal);
+  document.getElementById('thankYouModal')?.addEventListener('click', function(e) {
+    if (e.target === this) closeThankYouModal();
+  });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDonationModal();
+    if (e.key === 'Escape') {
+      closeDonationModal();
+      closeThankYouModal();
+    }
   });
 
   // Digits-only enforcement for mobile number and PIN code
@@ -1171,8 +1180,13 @@ function initDonationSystem() {
           submitBtn.disabled = false;
           submitBtn.innerHTML = '<span class="material-symbols-outlined text-lg">lock</span><span id="modalSubmitBtnText">Proceed to Pay</span>';
           closeDonationModal();
-          triggerCelebrationSuccess(safeAmount);
-        }, 1200);
+          triggerCelebrationSuccess(safeAmount, false);
+          openThankYouModal({
+            name: donorName,
+            amount: safeAmount,
+            cause: cause
+          });
+        }, 900);
       }
     });
   }
@@ -1200,15 +1214,54 @@ function initDonationSystem() {
           btn.classList.add('hidden');
           successDiv.classList.remove('hidden');
           triggerCelebrationSuccess(safePageAmount, false);
-        }, 1000);
+          openThankYouModal({
+            name: 'Kind Supporter',
+            amount: safePageAmount,
+            cause: pageCause
+          });
+        }, 900);
       }
     });
   }
 }
 
 /* ==========================================================================
-   11. Confetti & Celebration Trigger
+   11. Thank You for Payment Popup + Confetti Celebration
    ========================================================================== */
+function openThankYouModal({ name = 'Kind Supporter', amount = 500, cause = 'General Corpus' } = {}) {
+  const modal = document.getElementById('thankYouModal');
+  if (!modal) return;
+
+  const safeName = sanitizeDonorText(name, 100) || 'Kind Supporter';
+  const safeCause = sanitizeDonorText(cause, 80) || 'General Corpus';
+  const safeAmount = sanitizeDonationAmount(amount, 500);
+  const refId = `RP-${new Date().getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`;
+
+  const greetingEl = document.getElementById('thankYouDonorGreeting');
+  const amountEl = document.getElementById('thankYouAmount');
+  const causeEl = document.getElementById('thankYouCause');
+  const refEl = document.getElementById('thankYouRefId');
+
+  if (greetingEl) greetingEl.textContent = `दिल से शुक्रिया, ${safeName} जी! 🙏`;
+  if (amountEl) amountEl.textContent = `₹${Number(safeAmount).toLocaleString('en-IN')}`;
+  if (causeEl) causeEl.textContent = safeCause;
+  if (refEl) refEl.textContent = refId;
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeThankYouModal() {
+  const modal = document.getElementById('thankYouModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+}
+
+window.openThankYouModal = openThankYouModal;
+window.closeThankYouModal = closeThankYouModal;
+
 function triggerCelebrationSuccess(amount, showPopup = true) {
   // Create confetti burst
   const container = document.body;
