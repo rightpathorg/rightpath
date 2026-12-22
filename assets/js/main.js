@@ -1411,20 +1411,48 @@ function initVolunteerSystem() {
 /* ==========================================================================
    13. About Us & Founder Note Modal Controller
    ========================================================================== */
+let aboutUsCloseTimer = null;
+
 window.openAboutUsModal = function() {
   const modal = document.getElementById('aboutUsModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+  const card = document.getElementById('aboutUsModalCard');
+  if (!modal) return;
+
+  if (aboutUsCloseTimer) {
+    clearTimeout(aboutUsCloseTimer);
+    aboutUsCloseTimer = null;
   }
+
+  modal.classList.remove('hidden', 'modal-backdrop-exit', 'modal-backdrop-enter');
+  if (card) card.classList.remove('modal-card-exit', 'modal-card-enter');
+  void modal.offsetWidth;
+  modal.classList.add('modal-backdrop-enter');
+  if (card) card.classList.add('modal-card-enter');
+  document.body.style.overflow = 'hidden';
 };
 
 window.closeAboutUsModal = function() {
   const modal = document.getElementById('aboutUsModal');
-  if (modal) {
-    modal.classList.add('hidden');
-    document.body.style.overflow = '';
+  const card = document.getElementById('aboutUsModalCard');
+  if (!modal || modal.classList.contains('hidden')) return;
+
+  modal.classList.remove('modal-backdrop-enter');
+  modal.classList.add('modal-backdrop-exit');
+  if (card) {
+    card.classList.remove('modal-card-enter');
+    card.classList.add('modal-card-exit');
   }
+
+  if (aboutUsCloseTimer) clearTimeout(aboutUsCloseTimer);
+  aboutUsCloseTimer = setTimeout(() => {
+    modal.classList.add('hidden');
+    modal.classList.remove('modal-backdrop-exit');
+    if (card) card.classList.remove('modal-card-exit');
+    aboutUsCloseTimer = null;
+    const donationOpen = !document.getElementById('donationModal')?.classList.contains('hidden');
+    const thankYouOpen = !document.getElementById('thankYouModal')?.classList.contains('hidden');
+    if (!donationOpen && !thankYouOpen) document.body.style.overflow = '';
+  }, 240);
 };
 
 document.getElementById('closeAboutUsModalBtn')?.addEventListener('click', window.closeAboutUsModal);

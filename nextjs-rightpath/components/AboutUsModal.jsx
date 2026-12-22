@@ -5,14 +5,14 @@ export default function AboutUsModal({ isOpen, onClose, onOpenDonation }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-start sm:justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="modal-backdrop-enter fixed inset-0 z-[100] flex flex-col items-center justify-start sm:justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-3xl bg-[#0d2419] rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.7)] border border-accent-sprout/40 overflow-hidden my-auto sm:my-8 text-white flex flex-col max-h-[94vh] sm:max-h-[85vh]">
+      <div className="modal-card-enter modal-sheen-card relative w-full max-w-3xl bg-[#0d2419] rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.7)] border border-accent-sprout/40 overflow-hidden my-auto sm:my-8 text-white flex flex-col max-h-[94vh] sm:max-h-[85vh]">
         
         {/* Sticky Modal Header with Accessible Close Button */}
         <div className="sticky top-0 z-30 bg-gradient-to-r from-primary via-[#16563a] to-[#0d2419] px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-b border-accent-sprout/20 shadow-md">
