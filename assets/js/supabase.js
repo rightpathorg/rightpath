@@ -81,17 +81,24 @@ window.RightPathSupabase = {
       cause: sanitizeField(record.cause, 80) || 'General',
       created_at: new Date().toISOString()
     };
-    const fullRow = {
+    const addressRow = {
       ...baseRow,
       donor_phone: record.phone ? sanitizeField(record.phone, 20) : null,
       donor_pincode: record.pincode ? sanitizeField(record.pincode, 10) : null,
       donor_address: record.address ? sanitizeField(record.address, 250) : null,
       donor_state: record.state ? sanitizeField(record.state, 60) : null
     };
+    const fullRow = {
+      ...addressRow,
+      show_on_reel: record.showOnReel !== false
+    };
     let { data, error } = await client.from('donations').insert([fullRow]);
     if (error && /PGRST204|42703|does not exist|schema cache/i.test(`${error.code || ''} ${error.message || ''}`)) {
-      console.warn('Supabase donations table missing new address/phone columns; retrying with core fields.', error.message);
-      const retry = await client.from('donations').insert([baseRow]);
+      console.warn('Supabase donations table missing optional column; retrying without show_on_reel.', error.message);
+      let retry = await client.from('donations').insert([addressRow]);
+      if (retry.error && /PGRST204|42703|does not exist|schema cache/i.test(`${retry.error.code || ''} ${retry.error.message || ''}`)) {
+        retry = await client.from('donations').insert([baseRow]);
+      }
       data = retry.data;
       error = retry.error;
     }

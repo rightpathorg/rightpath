@@ -1232,18 +1232,21 @@
           <input id="modalDonorGalleryInput" type="file" accept="image/*" class="hidden">
         </div>
 
-        <!-- Live Donor Reel Feature Opt-in -->
-        <div class="p-3 bg-surface-mint/80 border border-primary/20 rounded-xl flex items-center justify-between gap-3">
+        <!-- Live Donor Reel Visibility Toggle -->
+        <div id="reelOptInCard" class="p-3 bg-surface-mint/80 border border-primary/20 rounded-xl flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-primary text-accent-sprout flex items-center justify-center font-bold text-xs ring-2 ring-white flex-shrink-0">
-              YOU
+            <div id="reelOptInIcon" class="w-8 h-8 rounded-full bg-primary text-accent-sprout flex items-center justify-center font-bold ring-2 ring-white flex-shrink-0" style="font-size: 10px;">
+              LIVE
             </div>
             <div>
-              <span class="text-xs text-primary font-bold block">Join the Community Story Reel</span>
-              <span class="text-[10px] text-text-muted leading-tight block">Feature your name & badge on the Live Donor Bar</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs text-primary font-bold">Show on Live Donor Reel</span>
+                <span id="reelOptInBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-mint text-primary border border-primary/20">Visible</span>
+              </div>
+              <span id="reelOptInDesc" class="text-[10px] text-text-muted leading-tight block">लाइव डोनर रील पर आपका नाम और योगदान दिखेगा।</span>
             </div>
           </div>
-          <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+          <label class="relative inline-flex items-center cursor-pointer flex-shrink-0" aria-label="Show on Live Donor Reel">
             <input type="checkbox" id="reelOptIn" class="sr-only peer" checked>
             <div class="w-9 h-5 bg-surface-dim peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
           </label>
@@ -1634,9 +1637,9 @@
   </div>
 
   <!-- Supabase Integration (Lazy-loads SDK on form submit) -->
-  <script defer src="assets/js/supabase.js?v=3.6"></script>
+  <script defer src="assets/js/supabase.js?v=3.7"></script>
 
   <!-- Main JavaScript File -->
-  <script defer src="assets/js/main.js?v=4.5"></script>
+  <script defer src="assets/js/main.js?v=4.6"></script>
 </body>
 </html>

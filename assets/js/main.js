@@ -1142,6 +1142,36 @@ function initDonationSystem() {
     }
   });
 
+  // Live Donor Reel visibility toggle UI feedback
+  const reelToggle = document.getElementById('reelOptIn');
+  const syncReelToggleUI = () => {
+    const isOn = reelToggle ? reelToggle.checked : true;
+    const iconEl = document.getElementById('reelOptInIcon');
+    const badgeEl = document.getElementById('reelOptInBadge');
+    const descEl = document.getElementById('reelOptInDesc');
+    const cardEl = document.getElementById('reelOptInCard');
+    if (iconEl) {
+      iconEl.textContent = isOn ? 'LIVE' : 'OFF';
+      iconEl.style.backgroundColor = isOn ? '' : '#9ca3af';
+      iconEl.style.color = isOn ? '' : '#ffffff';
+    }
+    if (badgeEl) {
+      badgeEl.textContent = isOn ? 'Visible' : 'Private';
+      badgeEl.style.backgroundColor = isOn ? '' : '#e5e7eb';
+      badgeEl.style.color = isOn ? '' : '#374151';
+    }
+    if (descEl) {
+      descEl.textContent = isOn
+        ? 'लाइव डोनर रील पर आपका नाम और योगदान दिखेगा।'
+        : 'प्राइवेट — लाइव डोनर रील पर आपका नाम नहीं दिखेगा।';
+    }
+    if (cardEl) {
+      cardEl.style.backgroundColor = isOn ? '' : '#f8faf8';
+    }
+  };
+  reelToggle?.addEventListener('change', syncReelToggleUI);
+  syncReelToggleUI();
+
   // Digits-only enforcement for mobile number and PIN code
   document.getElementById('modalDonorPhone')?.addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
@@ -1170,15 +1200,18 @@ function initDonationSystem() {
         const donorPan = sanitizeDonorText(document.getElementById('modalDonorPan')?.value, 15) || null;
         const cause = sanitizeDonorText(document.getElementById('modalProgramSelect')?.value, 80) || 'General Corpus';
         const safeAmount = sanitizeDonationAmount(globalSelectedAmount, 500);
-        const safePhoto = sanitizeDonorPhoto(modalDonorPhotoData) || null;
+        const showOnReel = reelToggle ? reelToggle.checked : true;
+        const safePhoto = showOnReel ? (sanitizeDonorPhoto(modalDonorPhotoData) || null) : null;
 
-        // Immediately add donor to Live Donor Reel
-        addLiveDonor({
-          name: donorName,
-          photo: safePhoto,
-          amount: safeAmount,
-          cause: cause
-        });
+        // Immediately add donor to Live Donor Reel only when donor opted in
+        if (showOnReel) {
+          addLiveDonor({
+            name: donorName,
+            photo: safePhoto,
+            amount: safeAmount,
+            cause: cause
+          });
+        }
         modalDonorPhotoData = '';
         const previewEl = document.getElementById('modalDonorPhotoPreview');
         const removeEl = document.getElementById('modalDonorPhotoRemove');
@@ -1196,7 +1229,8 @@ function initDonationSystem() {
             pan: donorPan,
             amount: safeAmount,
             cause: cause,
-            frequency: 'one-time'
+            frequency: 'one-time',
+            showOnReel: showOnReel
           }).catch((err) => console.warn('Supabase donation record notice:', err));
         }
 
@@ -1204,6 +1238,10 @@ function initDonationSystem() {
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
+        if (reelToggle) {
+          reelToggle.checked = true;
+          syncReelToggleUI();
+        }
 
         setTimeout(() => {
           submitBtn.disabled = false;

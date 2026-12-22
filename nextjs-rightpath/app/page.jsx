@@ -102,15 +102,21 @@ export default function Home() {
     }
     try {
       const cutoffIso = new Date(Date.now() - DONOR_DISPLAY_MS).toISOString();
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/donations?select=id,donor_name,donor_photo,amount,cause,created_at&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=${MAX_DONORS}`,
-        {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          },
-        }
+      const headers = {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      };
+      // Prefer filtering by show_on_reel != false when that column exists
+      let res = await fetch(
+        `${SUPABASE_URL}/rest/v1/donations?select=id,donor_name,donor_photo,amount,cause,created_at,show_on_reel&show_on_reel=neq.false&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=${MAX_DONORS}`,
+        { headers }
       );
+      if (!res.ok && res.status === 400) {
+        res = await fetch(
+          `${SUPABASE_URL}/rest/v1/donations?select=id,donor_name,donor_photo,amount,cause,created_at&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=${MAX_DONORS}`,
+          { headers }
+        );
+      }
       if (!res.ok) return;
       const rows = await res.json();
       if (Array.isArray(rows)) {
@@ -161,10 +167,11 @@ export default function Home() {
   }, [fetchSupabaseDonors]);
 
   const handleDonationComplete = useCallback(async (donation) => {
+    const showOnReel = donation.showOnReel !== false;
     const newEntry = {
       id: `local-${Date.now()}`,
       name: sanitizeText(donation.name, 100) || 'Kind Supporter',
-      photo: sanitizeDonorPhoto(donation.photo),
+      photo: showOnReel ? sanitizeDonorPhoto(donation.photo) : null,
       amount: sanitizeAmount(donation.amount, 500),
       cause: sanitizeText(donation.cause, 80) || 'General',
       created_at: donation.created_at || new Date().toISOString(),
@@ -172,12 +179,14 @@ export default function Home() {
 
     const refId = `RP-${new Date().getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`;
 
-    // Instantly update the Live Donor Reel UI (keeping only last 15 days)
-    setLiveDonors((prev) => {
-      const updated = filterRecentDonors([newEntry, ...prev]).slice(0, MAX_DONORS);
-      saveLocalDonors(updated);
-      return updated;
-    });
+    // Instantly update the Live Donor Reel UI only when donor opted in
+    if (showOnReel) {
+      setLiveDonors((prev) => {
+        const updated = filterRecentDonors([newEntry, ...prev]).slice(0, MAX_DONORS);
+        saveLocalDonors(updated);
+        return updated;
+      });
+    }
 
     // Open Thank You confirmation popup
     setThankYouModalState({
@@ -213,6 +222,7 @@ export default function Home() {
         donor_pincode: donation.pincode ? sanitizeText(donation.pincode, 10) : null,
         donor_address: donation.address ? sanitizeText(donation.address, 250) : null,
         donor_state: donation.state ? sanitizeText(donation.state, 60) : null,
+        show_on_reel: showOnReel,
       };
 
       try {
@@ -226,12 +236,26 @@ export default function Home() {
           // If new donor detail columns are not yet added in Supabase (PGRST204 / 42703),
           // retry with the core columns so the donation still persists on the Live Donor Reel.
           if (res.status === 400 && /PGRST204|42703|does not exist|schema cache/i.test(errText)) {
-            console.warn('Supabase donations table missing new address/phone columns; retrying with core fields.', errText);
-            const fallbackRes = await fetch(`${SUPABASE_URL}/rest/v1/donations`, {
+            console.warn('Supabase donations table missing optional column; retrying without show_on_reel/new fields.', errText);
+            const compatPayload = {
+              ...basePayload,
+              donor_phone: donation.phone ? sanitizeText(donation.phone, 20) : null,
+              donor_pincode: donation.pincode ? sanitizeText(donation.pincode, 10) : null,
+              donor_address: donation.address ? sanitizeText(donation.address, 250) : null,
+              donor_state: donation.state ? sanitizeText(donation.state, 60) : null,
+            };
+            let fallbackRes = await fetch(`${SUPABASE_URL}/rest/v1/donations`, {
               method: 'POST',
               headers,
-              body: JSON.stringify(basePayload),
+              body: JSON.stringify(compatPayload),
             });
+            if (!fallbackRes.ok && fallbackRes.status === 400) {
+              fallbackRes = await fetch(`${SUPABASE_URL}/rest/v1/donations`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(basePayload),
+              });
+            }
             if (!fallbackRes.ok) {
               console.warn('Supabase fallback donation insert failed:', fallbackRes.status, await fallbackRes.text().catch(() => ''));
             }

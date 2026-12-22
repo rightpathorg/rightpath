@@ -83,6 +83,7 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
   const [donorState, setDonorState] = useState('');
   const [donorPhoto, setDonorPhoto] = useState('');
   const [photoError, setPhotoError] = useState('');
+  const [showOnReel, setShowOnReel] = useState(true);
   const [submitted, setSubmitted] = useState(false);
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
@@ -156,7 +157,8 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
         pincode: cleanPincode,
         address: cleanAddress,
         state: cleanState,
-        photo: donorPhoto || null,
+        photo: showOnReel ? (donorPhoto || null) : null,
+        showOnReel,
         amount: safeAmount,
         cause: String(cause || 'General').slice(0, 80),
         frequency: frequency === 'monthly' ? 'monthly' : 'one-time',
@@ -171,6 +173,7 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
     setDonorState('');
     setDonorPhoto('');
     setPhotoError('');
+    setShowOnReel(true);
     setSubmitted(true);
     onClose();
   };
@@ -467,6 +470,37 @@ export default function DonationModal({ isOpen, onClose, onDonationComplete, def
                   onChange={handlePhotoChange}
                   className="hidden"
                 />
+              </div>
+
+              {/* Live Donor Reel Visibility Toggle */}
+              <div className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition-all ${showOnReel ? 'bg-surface-mint/80 border-primary/25' : 'bg-surface-pale border-border-subtle'}`}>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-[10px] ring-2 ring-white flex-shrink-0 transition-colors ${showOnReel ? 'bg-primary text-accent-sprout' : 'bg-gray-400 text-white'}`}>
+                    {showOnReel ? 'LIVE' : 'OFF'}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs text-primary font-bold">Show on Live Donor Reel</span>
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${showOnReel ? 'bg-emerald-100 text-primary' : 'bg-gray-200 text-gray-700'}`}>
+                        {showOnReel ? 'Visible' : 'Private'}
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-text-muted leading-tight block">
+                      {showOnReel
+                        ? 'लाइव डोनर रील पर आपका नाम और योगदान दिखेगा।'
+                        : 'प्राइवेट — लाइव डोनर रील पर आपका नाम नहीं दिखेगा।'}
+                    </span>
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer flex-shrink-0" aria-label="Show on Live Donor Reel">
+                  <input
+                    type="checkbox"
+                    checked={showOnReel}
+                    onChange={(e) => setShowOnReel(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-10 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary" />
+                </label>
               </div>
 
               {/* Submit Button */}
