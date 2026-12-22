@@ -83,7 +83,7 @@ export default function ThankYouModal({ isOpen, onClose, details }) {
                 id="thankYouModalTitle"
                 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight leading-tight"
               >
-                Thank You for Payment!
+                Thank You for Being a Part of Our Mission! 🙏
               </h2>
               <p className="text-sm font-bold text-on-surface mt-1">
                 दिल से शुक्रिया, {donorName} जी! 🙏
