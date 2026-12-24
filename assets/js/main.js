@@ -213,8 +213,84 @@ function addLiveDonor(entry) {
   renderLiveDonorReel(updated, true);
 }
 
+async function fetchSupabaseLiveDonors() {
+  const supaUrl = window.SUPABASE_URL || 'https://dmzvozhodrwnkzhozaxo.supabase.co';
+  const supaKey = window.SUPABASE_ANON_KEY || 'sb_publishable_AozZd9UnXpP3KpvL1XDDGQ_izvAUe7x';
+  if (!supaUrl || !supaKey || supaUrl.includes('YOUR_PROJECT_ID')) return;
+
+  const headers = {
+    apikey: supaKey,
+    Authorization: `Bearer ${supaKey}`
+  };
+
+  try {
+    const cutoffIso = new Date(Date.now() - DONOR_DISPLAY_MS).toISOString();
+    let res = await fetch(
+      `${supaUrl}/rest/v1/donations?select=id,donor_name,donor_photo,amount,cause,created_at,show_on_reel&show_on_reel=neq.false&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=30`,
+      { headers }
+    );
+    if (!res.ok && res.status === 400) {
+      res = await fetch(
+        `${supaUrl}/rest/v1/donations?select=id,donor_name,amount,cause,created_at&created_at=gte.${encodeURIComponent(cutoffIso)}&order=created_at.desc&limit=30`,
+        { headers }
+      );
+    }
+    if (!res.ok) return;
+    let rows = await res.json();
+
+    // If no rows fall inside the 15-day window, show the latest 10 real Supabase donations
+    if (!Array.isArray(rows) || rows.length === 0) {
+      let fallbackRes = await fetch(
+        `${supaUrl}/rest/v1/donations?select=id,donor_name,donor_photo,amount,cause,created_at,show_on_reel&show_on_reel=neq.false&order=created_at.desc&limit=10`,
+        { headers }
+      );
+      if (!fallbackRes.ok && fallbackRes.status === 400) {
+        fallbackRes = await fetch(
+          `${supaUrl}/rest/v1/donations?select=id,donor_name,amount,cause,created_at&order=created_at.desc&limit=10`,
+          { headers }
+        );
+      }
+      if (fallbackRes.ok) {
+        rows = await fallbackRes.json();
+      }
+    }
+
+    if (Array.isArray(rows) && rows.length > 0) {
+      const mapped = rows.map((row) => ({
+        id: row.id || row.created_at,
+        name: sanitizeDonorText(row.donor_name, 100) || 'Kind Supporter',
+        photo: sanitizeDonorPhoto(row.donor_photo) || null,
+        amount: sanitizeDonationAmount(row.amount, 0),
+        cause: sanitizeDonorText(row.cause, 80) || 'General',
+        created_at: row.created_at || new Date().toISOString()
+      }));
+
+      const cached = readLiveDonors();
+      const recentCutoff = Date.now() - 30 * 1000;
+      const pendingLocals = cached.filter((item) => {
+        const ts = new Date(item.created_at).getTime();
+        if (!Number.isFinite(ts) || ts < recentCutoff) return false;
+        return !mapped.some(
+          (r) => r.name === item.name && r.amount === item.amount && Math.abs(new Date(r.created_at).getTime() - ts) < 60000
+        );
+      });
+      const merged = [...pendingLocals, ...mapped].slice(0, 30);
+      try {
+        localStorage.setItem(LIVE_DONORS_KEY, JSON.stringify(merged));
+      } catch {
+        // ignore storage errors
+      }
+      renderLiveDonorReel(merged, false);
+    }
+  } catch (err) {
+    console.warn('Live donor sync notice:', err);
+  }
+}
+
 function initLiveDonorReel() {
   renderLiveDonorReel(readLiveDonors());
+  fetchSupabaseLiveDonors();
+  setInterval(fetchSupabaseLiveDonors, 10000);
   const preview = document.getElementById('modalDonorPhotoPreview');
   const removeBtn = document.getElementById('modalDonorPhotoRemove');
   const defaultIcon = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>';
