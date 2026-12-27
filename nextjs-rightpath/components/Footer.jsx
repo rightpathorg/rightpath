@@ -33,7 +33,6 @@ export default function Footer() {
               <li><a href="#impact-metrics" className="hover:text-white transition-colors">Annual Impact Report</a></li>
               <li><a href="#stories" className="hover:text-white transition-colors">Grassroots Ground Stories</a></li>
               <li><a href="#donate" className="hover:text-white transition-colors">Direct Giving & Sec 80G</a></li>
-              <li><a href="/dashboard.html" className="hover:text-white transition-colors text-accent-sprout font-semibold">Admin Impact Dashboard →</a></li>
             </ul>
           </div>
 

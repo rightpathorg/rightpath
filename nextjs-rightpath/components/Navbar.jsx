@@ -174,16 +174,6 @@ export default function Navbar({ onOpenDonation, onOpenAboutUs }) {
               <span className="w-1.5 h-1.5 rounded-full bg-[#25D366] animate-ping"></span>
             </a>
 
-            {/* Dashboard Login Pill */}
-            <a
-              href="/dashboard.html"
-              className="nav-login-btn"
-              title="Open RightPath Admin Dashboard"
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>lock</span>
-              <span>Login</span>
-            </a>
-
             {/* Supercharged Sheen Donate Pill */}
             <button
               onClick={() => onOpenDonation(1200)}
@@ -249,10 +239,6 @@ export default function Navbar({ onOpenDonation, onOpenAboutUs }) {
         </div>
 
         <div className="pt-6 border-t border-border-subtle space-y-3">
-          <a href="/dashboard.html" className="mobile-login-btn">
-            <span className="material-symbols-outlined" style={{ fontSize: '17px' }}>lock</span>
-            <span>Login to Dashboard</span>
-          </a>
           <button
             onClick={() => { setMobileMenuOpen(false); onOpenDonation(1200); }}
             className="w-full py-3 bg-primary text-white rounded-xl font-bold flex items-center justify-center gap-2"
