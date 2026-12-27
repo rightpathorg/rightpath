@@ -77,7 +77,7 @@ $handlerScript = {
             $contentType = if ($mimeTypes.ContainsKey($ext)) { $mimeTypes[$ext] } else { "application/octet-stream" }
             $response.ContentType = $contentType
 
-            if ($ext -in @(".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ttf", ".css", ".js")) {
+            if ($ext -in @(".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff", ".woff2", ".ttf")) {
                 $response.AddHeader("Cache-Control", "public, max-age=604800")
             } else {
                 $response.AddHeader("Cache-Control", "no-cache, must-revalidate")

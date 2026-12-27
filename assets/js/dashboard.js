@@ -23,6 +23,7 @@
   const dom = {
     viewRoot: document.getElementById('viewRoot'),
     pageTitle: document.getElementById('pageTitle'),
+    pageSubtitle: document.getElementById('pageSubtitle'),
     dateLabel: document.getElementById('dateLabel'),
     sourceBadge: document.getElementById('sourceBadge'),
     sourceText: document.getElementById('sourceText'),
@@ -1263,33 +1264,264 @@
     `;
   }
 
-  /* ==========================================================================
-     Render Orchestrator & Animations
-     ========================================================================== */
-  function animateCountUpsAndBars() {
-    document.querySelectorAll('.bar-fill[data-width]').forEach((el) => {
-      const target = el.getAttribute('data-width');
-      requestAnimationFrame(() => { el.style.width = `${target}%`; });
-    });
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let navScrollEl = null;
+  let navActivePill = null;
+  let morphLayer = null;
+  let morphToken = 0;
+  let hasInitialMorphRun = false;
 
-    document.querySelectorAll('[data-count]').forEach((el) => {
-      const end = Number(el.getAttribute('data-count')) || 0;
-      const fmt = el.getAttribute('data-fmt');
-      const startTime = performance.now();
-      const duration = 680;
-      function tick(now) {
-        const t = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        const val = Math.round(end * eased);
-        if (fmt === 'inr') el.textContent = D.formatINR(val);
-        else el.textContent = val.toLocaleString('en-IN') + (el.textContent.endsWith('+') ? '+' : '');
-        if (t < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+  function ensureNavIndicator() {
+    if (navActivePill) return;
+    navScrollEl = dom.sidebar ? dom.sidebar.querySelector('.nav-scroll') : null;
+    if (!navScrollEl) return;
+    navActivePill = document.createElement('div');
+    navActivePill.className = 'nav-active-pill';
+    navActivePill.setAttribute('aria-hidden', 'true');
+    navScrollEl.prepend(navActivePill);
+    navScrollEl.classList.add('has-sliding-pill');
+  }
+
+  function updateNavIndicator(instant) {
+    ensureNavIndicator();
+    if (!navScrollEl || !navActivePill) return;
+    const activeBtn = navScrollEl.querySelector('.nav-item.active');
+    if (!activeBtn) {
+      navActivePill.classList.remove('ready');
+      return;
+    }
+    const top = activeBtn.offsetTop;
+    const height = activeBtn.offsetHeight;
+    if (instant) {
+      navActivePill.style.transition = 'none';
+      navActivePill.style.transform = `translate3d(0, ${top}px, 0)`;
+      navActivePill.style.height = `${height}px`;
+      void navActivePill.offsetHeight;
+      navActivePill.style.transition = '';
+    } else {
+      navActivePill.style.transform = `translate3d(0, ${top}px, 0)`;
+      navActivePill.style.height = `${height}px`;
+    }
+    navActivePill.classList.add('ready');
+  }
+
+  function ensureMorphLayer() {
+    if (!morphLayer) {
+      morphLayer = document.createElement('div');
+      morphLayer.id = 'morphLayer';
+      morphLayer.className = 'morph-layer';
+      morphLayer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(morphLayer);
+    }
+    return morphLayer;
+  }
+
+  function captureCardRects() {
+    const vh = window.innerHeight || 900;
+    const vw = window.innerWidth || 1400;
+    return Array.from(dom.viewRoot.querySelectorAll('.glass-card'))
+      .slice(0, 12)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        const cs = window.getComputedStyle(el);
+        return {
+          left: r.left,
+          top: r.top,
+          width: r.width,
+          height: r.height,
+          radius: cs.borderRadius || '22px'
+        };
+      })
+      .filter((r) => r.width > 16 && r.height > 16 && r.bottom !== 0 && r.top < vh + 240 && r.left < vw + 80);
+  }
+
+  function animateHeaderSwap() {
+    if (prefersReducedMotion) return;
+    [dom.pageTitle, dom.pageSubtitle].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('header-swap');
+      void el.offsetWidth;
+      el.classList.add('header-swap');
     });
   }
 
-  function render() {
+  function runGlassMorphTransition(oldRects, isInitial) {
+    const layer = ensureMorphLayer();
+    const token = ++morphToken;
+    layer.innerHTML = '';
+
+    const incomingCards = Array.from(dom.viewRoot.querySelectorAll('.glass-card'));
+    if (prefersReducedMotion || incomingCards.length === 0) {
+      dom.viewRoot.classList.remove('is-morphing');
+      return;
+    }
+
+    const vh = window.innerHeight || 900;
+    const animatedCards = incomingCards.slice(0, 8);
+    const shells = [];
+
+    dom.viewRoot.classList.add('is-morphing');
+    animateHeaderSwap();
+
+    // Prepare incoming cards: blurred, slightly scaled down, hidden until morph shell lands
+    animatedCards.forEach((card, i) => {
+      card.classList.remove('reveal', 'morph-settle');
+      card.classList.add('morph-entering');
+      card.style.setProperty('--d', String(i));
+    });
+
+    // Measure incoming card final rects
+    const newRects = animatedCards.map((card) => {
+      const r = card.getBoundingClientRect();
+      const cs = window.getComputedStyle(card);
+      return {
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+        radius: cs.borderRadius || '22px'
+      };
+    });
+
+    // Spawn frosted morphing glass shells at outgoing rects (or gentle offset on initial load)
+    animatedCards.forEach((card, i) => {
+      const to = newRects[i];
+      if (!to || to.width < 12 || to.height < 12 || to.top > vh + 240) {
+        card.classList.remove('morph-entering');
+        return;
+      }
+
+      let from;
+      if (!isInitial && oldRects && oldRects.length > 0) {
+        const src = oldRects[Math.min(i, oldRects.length - 1)];
+        from = {
+          left: src.left,
+          top: src.top,
+          width: src.width,
+          height: src.height,
+          radius: src.radius
+        };
+      } else {
+        from = {
+          left: to.left + to.width * 0.03,
+          top: to.top + 28,
+          width: to.width * 0.94,
+          height: to.height * 0.92,
+          radius: to.radius
+        };
+      }
+
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
+      const sx = Math.max(0.2, from.width / to.width);
+      const sy = Math.max(0.2, from.height / to.height);
+
+      const shell = document.createElement('div');
+      shell.className = 'morph-shell';
+      shell.style.left = `${to.left}px`;
+      shell.style.top = `${to.top}px`;
+      shell.style.width = `${to.width}px`;
+      shell.style.height = `${to.height}px`;
+      shell.style.borderRadius = to.radius;
+      shell.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+      layer.appendChild(shell);
+      shells.push({ shell, card, delay: Math.min(i, 6) * 16 });
+    });
+
+    // Commit initial GPU transform before animating to identity
+    void layer.offsetWidth;
+
+    requestAnimationFrame(() => {
+      if (token !== morphToken) return;
+
+      shells.forEach(({ shell, card, delay }) => {
+        shell.style.transitionDelay = `${delay}ms, ${delay}ms`;
+        shell.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+
+        // Settle real card content just as its glass shell arrives
+        setTimeout(() => {
+          if (token !== morphToken) return;
+          card.classList.add('morph-settle');
+          shell.classList.add('fade-out');
+        }, 85 + delay);
+      });
+    });
+
+    // Clean up temporary shells and classes quickly so hover/transforms stay pristine
+    setTimeout(() => {
+      if (token !== morphToken) return;
+      layer.innerHTML = '';
+      dom.viewRoot.classList.remove('is-morphing');
+      animatedCards.forEach((card) => {
+        card.classList.remove('morph-entering', 'morph-settle');
+      });
+    }, 480);
+  }
+
+  /* ==========================================================================
+     Render Orchestrator & Animations
+     ========================================================================== */
+  function animateCountUpsAndBars(delayMs = 0) {
+    const startBars = () => {
+      document.querySelectorAll('.bar-fill[data-width]').forEach((el) => {
+        const target = el.getAttribute('data-width');
+        el.style.width = `${target}%`;
+      });
+
+      document.querySelectorAll('.ring-progress').forEach((ring) => {
+        const targetOffset = ring.getAttribute('stroke-dashoffset');
+        const dashArray = parseFloat(ring.getAttribute('stroke-dasharray'));
+        if (!isFinite(dashArray) || targetOffset === null) return;
+        ring.style.transition = 'none';
+        ring.setAttribute('stroke-dashoffset', String(dashArray));
+        void ring.getBoundingClientRect();
+        ring.style.transition = '';
+        requestAnimationFrame(() => {
+          ring.setAttribute('stroke-dashoffset', targetOffset);
+        });
+      });
+
+      document.querySelectorAll('.cohort-cell').forEach((cell, i) => {
+        if (prefersReducedMotion) return;
+        cell.style.setProperty('--cd', `${Math.min(i, 36) * 8}ms`);
+        cell.classList.add('cohort-pop');
+      });
+
+      document.querySelectorAll('[data-count]').forEach((el) => {
+        const end = Number(el.getAttribute('data-count')) || 0;
+        const fmt = el.getAttribute('data-fmt');
+        const hasPlus = el.textContent.trim().endsWith('+');
+        if (prefersReducedMotion) {
+          el.textContent = fmt === 'inr' ? D.formatINR(end) : end.toLocaleString('en-IN') + (hasPlus ? '+' : '');
+          return;
+        }
+        const startTime = performance.now();
+        const duration = 420;
+        function tick(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+          const val = Math.round(end * eased);
+          if (fmt === 'inr') el.textContent = D.formatINR(val);
+          else el.textContent = val.toLocaleString('en-IN') + (hasPlus ? '+' : '');
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    };
+
+    if (delayMs > 0 && !prefersReducedMotion) {
+      document.querySelectorAll('.bar-fill[data-width]').forEach((el) => {
+        el.style.width = '0%';
+      });
+      setTimeout(startBars, delayMs);
+    } else {
+      requestAnimationFrame(startBars);
+    }
+  }
+
+  function render(options = {}) {
+    const { morph = false, oldRects = [], isInitial = false } = options;
+
     const titles = {
       overview: getGreeting(),
       donors: 'Donors',
@@ -1307,6 +1539,7 @@
     document.querySelectorAll('.nav-item[data-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === state.tab);
     });
+    updateNavIndicator(!morph || isInitial);
 
     const filtered = getFilteredDonations();
     const metrics = computeMetrics(filtered);
@@ -1324,7 +1557,12 @@
     }
 
     dom.viewRoot.innerHTML = html;
-    animateCountUpsAndBars();
+    if (morph) {
+      runGlassMorphTransition(oldRects, isInitial);
+      animateCountUpsAndBars(60);
+    } else {
+      animateCountUpsAndBars(0);
+    }
     bindViewEvents();
   }
 
@@ -1459,11 +1697,13 @@
   }
 
   function switchTab(tab) {
+    const isChanged = tab !== state.tab;
+    const oldRects = isChanged ? captureCardRects() : [];
     state.tab = tab;
     dom.sidebar.classList.remove('open');
     dom.sidebarBackdrop.classList.remove('open');
     window.location.hash = tab;
-    render();
+    render({ morph: isChanged, oldRects, isInitial: false });
   }
 
   async function refreshData(showMsg) {
@@ -1471,7 +1711,9 @@
     try {
       state.raw = await D.loadAllData();
       resolveDataset();
-      render();
+      const shouldMorphInitial = !hasInitialMorphRun;
+      hasInitialMorphRun = true;
+      render({ morph: shouldMorphInitial, oldRects: [], isInitial: shouldMorphInitial });
       if (showMsg) showToast('Dashboard data refreshed');
     } finally {
       setTimeout(() => dom.refreshIcon.classList.remove('spin'), 450);
@@ -1519,6 +1761,13 @@
     dom.sidebarBackdrop.addEventListener('click', () => {
       dom.sidebar.classList.remove('open');
       dom.sidebarBackdrop.classList.remove('open');
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 980) {
+        dom.sidebar.classList.remove('open');
+        dom.sidebarBackdrop.classList.remove('open');
+      }
+      updateNavIndicator(true);
     });
 
     dom.closeReceiptBtn.addEventListener('click', () => dom.receiptModal.classList.remove('open'));

@@ -157,7 +157,6 @@ html, body {
    ============================================================================ */
 .app-shell {
   position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
@@ -265,9 +264,42 @@ html, body {
 }
 
 .nav-scroll {
+  position: relative;
   flex: 1;
   overflow-y: auto;
   padding-right: 2px;
+}
+
+.nav-active-pill {
+  position: absolute;
+  left: 0;
+  right: 2px;
+  top: 0;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--active-nav-bg);
+  border: 1px solid var(--active-nav-border);
+  box-shadow: var(--active-nav-glow), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+  will-change: transform, height;
+}
+
+.nav-active-pill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+}
+
+.nav-active-pill.ready {
+  opacity: 1;
 }
 
 .nav-group-label {
@@ -300,6 +332,7 @@ html, body {
   text-decoration: none;
   transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
+  z-index: 1;
 }
 .nav-item svg {
   width: 17px;
@@ -320,6 +353,11 @@ html, body {
   background: var(--active-nav-bg);
   border-color: var(--active-nav-border);
   box-shadow: var(--active-nav-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.nav-scroll.has-sliding-pill .nav-item.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 .nav-item.active svg { opacity: 1; }
 
@@ -402,6 +440,8 @@ html, body {
    Main Workspace & Topbar
    ============================================================================ */
 .main-area {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -618,6 +658,136 @@ html, body {
   100% { left: 135%; opacity: 0; }
 }
 
+/* ============================================================================
+   Starloom FLIP Glass-Card Morph Transition (Tab Switch Signature Effect)
+   ============================================================================ */
+.morph-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+}
+
+.morph-shell {
+  position: fixed;
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(139, 92, 246, 0.10) 45%, rgba(14, 16, 30, 0.24) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  opacity: 0.94;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1),
+    opacity 0.2s ease;
+}
+
+.morph-shell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+}
+
+.morph-shell::after {
+  content: '';
+  position: absolute;
+  top: -120%;
+  left: -65%;
+  width: 58%;
+  height: 320%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transform: rotate(24deg);
+  animation: glassSheen 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.morph-shell.fade-out {
+  opacity: 0;
+}
+
+body[data-theme="emerald"] .morph-shell {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(16, 185, 129, 0.11) 45%, rgba(10, 22, 20, 0.24) 100%);
+  border-color: rgba(110, 231, 183, 0.30);
+}
+
+.glass-card.morph-entering {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  animation: none;
+  will-change: opacity, transform;
+}
+
+.glass-card.morph-entering.morph-settle {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card.morph-entering.morph-settle::after {
+  animation: glassSheen 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 20ms;
+}
+
+.header-swap {
+  animation: headerSwap 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes headerSwap {
+  0%   { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.view-stack.is-morphing .draw-line {
+  animation-delay: 0.08s;
+}
+
+.view-stack.is-morphing .area-fade {
+  animation-delay: 0.18s;
+}
+
+.view-stack.is-morphing .bar-grow {
+  animation-delay: calc(var(--bar-d, 0ms) + 80ms);
+}
+
+.cohort-pop {
+  opacity: 0;
+  transform: scale(0.88);
+  animation: cohortPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--cd, 0ms);
+}
+
+@keyframes cohortPop {
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-layer { display: none; }
+  .nav-active-pill { transition: none; }
+  .glass-card.morph-entering,
+  .glass-card.morph-entering.morph-settle,
+  .header-swap,
+  .reveal,
+  .cohort-pop {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .card-head {
   display: flex;
   align-items: flex-start;
@@ -733,13 +903,13 @@ html, body {
 .draw-line {
   stroke-dasharray: 2000;
   stroke-dashoffset: 2000;
-  animation: drawLine 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: drawLine 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes drawLine { to { stroke-dashoffset: 0; } }
 
 .area-fade {
   opacity: 0;
-  animation: fadeIn 0.85s ease 0.25s forwards;
+  animation: fadeIn 0.42s ease 0.12s forwards;
 }
 @keyframes fadeIn { to { opacity: 1; } }
 
@@ -747,12 +917,12 @@ html, body {
   transform-box: fill-box;
   transform-origin: bottom;
   transform: scaleY(0);
-  animation: barGrow 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: barGrow 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes barGrow { to { transform: scaleY(1); } }
 
 .ring-progress {
-  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: stroke-dashoffset 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chart-tooltip {
@@ -811,7 +981,7 @@ html, body {
   height: 100%;
   border-radius: 999px;
   width: 0;
-  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Tables */
@@ -1119,6 +1289,10 @@ html, body {
   z-index: 35;
 }
 .sidebar-backdrop.open { display: block; }
+
+@media (min-width: 981px) {
+  .sidebar-backdrop.open { display: none; }
+}
 
 /* Empty state */
 .empty-state {
